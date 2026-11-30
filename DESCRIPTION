@@ -1,6 +1,6 @@
 Package: kelpbioshiny
 Title: Web App for Bayesian Kelp Biomass Estimation
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: c(
     person("Seb", "Dalgarno", , "seb@poissonconsulting.ca", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3658-4517")),
@@ -23,8 +23,8 @@ Imports:
     generics,
     ggplot2 (>= 4.0.0),
     htmltools,
-    kelpbio,
-    kelpbiodata,
+    kelpbio (>= 0.1.0),
+    kelpbiodata (>= 0.1.0),
     mirai,
     priorsense,
     reactable,
