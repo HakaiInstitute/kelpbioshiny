@@ -10,7 +10,7 @@
 # CSV cases are in csv/<case>/, as a CSV file's name sets its sheet.
 # warning-checks/README.md lists each file and what it should show. Divergent
 # transitions and unconverged parameters are in
-# data-raw/workbooks/kelpbio-2-demo-seed2-nereo.xlsx. Run from the package root:
+# data-raw/workbooks/kelpbio-2-demo-seed29-nereo.xlsx. Run from the package root:
 #   Rscript data-raw/warning-checks.R
 
 pkgload::load_all(quiet = TRUE)
@@ -197,7 +197,7 @@ readme <- c(
   "Each is the Nereocystis example workbook with one change, unless noted; upload it and look where Step says.",
   "fit- files need the model fitted (MCMC); estimate- files need the models fitted, then the estimate opened.",
   "CSV cases are in `csv/<case>/`; upload the files inside, as a CSV file's name sets its sheet.",
-  "Divergent transitions and unconverged parameters are in `data-raw/workbooks/kelpbio-2-demo-seed2-nereo.xlsx`.",
+  "Divergent transitions and unconverged parameters are in `data-raw/workbooks/kelpbio-2-demo-seed29-nereo.xlsx`.",
   "",
   "| File | Step | Should show |",
   "|------|------|-------------|",

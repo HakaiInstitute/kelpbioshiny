@@ -13,21 +13,23 @@
 # Use cases:
 # 1-full: every sheet, so each model is fitted to the data through to canopy
 #   biomass. Nereocystis has a measured sample of plants, Macrocystis a census.
-# 2-demo-seed2: weight, size_sample, survey_in_situ and survey_canopy sheets,
-#   with harvests from two sites in two years (demo_weight_rows()) and no
-#   tissue samples, so wet:dry, carbon and nitrogen are pre-fit. With the
-#   weight model's seed set to 2 on its Settings tab, as the file name
-#   recalls, and the other sampler settings at their defaults:
+# 2-demo-seed29: weight, size_sample, survey_in_situ and survey_canopy sheets,
+#   with 15 harvests at each of two sites in 2020 (demo_weight_rows()) and no
+#   tissue samples, so wet:dry, carbon and nitrogen are pre-fit. As each site
+#   was harvested in one year, a weight model fitted to these harvests alone
+#   warns that its site:year effect cannot be separated from its site effect.
+#   With the weight model's seed set to 29 on its Settings tab, as the file
+#   name recalls, and the other sampler settings at their defaults:
 #   - fitted to these harvests alone, the weight model has divergent
 #     transitions; raising adapt_delta to 0.99, as the warning advises, fixes
 #     them;
 #   - fitted to these harvests appended to the Hakai Institute reference data,
 #     some parameters do not converge; raising nthin to 2, as the warning
 #     advises, fixes it.
-#   The weight model can also be pre-fit. Without seed 2, most fits show the
-#   same warnings. otter_cove 2020 has three in situ surveys and three canopy
-#   maps (repeated_rows()), to show how estimates pool several surveys and
-#   several maps of one site-year.
+#   The weight model can also be pre-fit. With most other seeds, neither fit
+#   shows these warnings. otter_cove 2020 has three in situ surveys and three
+#   canopy maps (repeated_rows()), to show how estimates pool several surveys
+#   and several maps of one site-year.
 # 3-census: weight, size and survey_in_situ sheets, for surveys that
 #   cover the whole area of interest, so survey biomass in total over the area
 #   surveyed is the estimate. Every counted plant is measured, each survey's
@@ -81,17 +83,14 @@ canopy_prefit_rows <- function(species, canopy) {
   rbind(rows, transform(rows[1, ], site = "New site"))
 }
 
-# Weights of 100 plants in each site-year of two sites over two years,
-# resampled from the simulated weights with their diameters jittered: much
-# data per group from few groups, which the default sampler settings fit with
-# divergent transitions. Seeded on its own, so the data stay the ones tested.
+# Weights of 15 plants at each of two sites in one year, sampled from the
+# simulated weights: little data from few groups. Seeded on its own, so the
+# data stay the ones tested.
 demo_weight_rows <- function(weight) {
   withr::with_seed(7, {
-    weight <- weight[weight$site %in% c("cedar_bay", "otter_cove") & weight$year %in% c("2020", "2021"), ]
-    do.call(rbind, lapply(split(weight, interaction(weight$site, weight$year, drop = TRUE)), function(g) {
-      g <- g[sample.int(nrow(g), 100, replace = TRUE), ]
-      g$diameter_mm <- round(g$diameter_mm * exp(stats::rnorm(100, 0, 0.05)), 1)
-      g
+    weight <- weight[weight$site %in% c("cedar_bay", "otter_cove") & weight$year == "2020", ]
+    do.call(rbind, lapply(split(weight, weight$site, drop = TRUE), function(g) {
+      g[sample.int(nrow(g), 15), ]
     }))
   })
 }
@@ -128,7 +127,7 @@ write_workbook(full, "1-full", "nereo")
 demo <- full[c("weight", "size", "survey", "canopy")]
 demo$weight <- demo_weight_rows(full$weight)
 demo[c("survey", "canopy")] <- repeated_rows(demo$survey, demo$canopy)
-write_workbook(demo, "2-demo-seed2", "nereo")
+write_workbook(demo, "2-demo-seed29", "nereo")
 census <- full[c("weight", "size", "survey")]
 census$size <- census_rows(full$survey, full$size)
 census$survey <- census$survey[setdiff(names(census$survey), c("plants", "plot_area_m2", "canopy_area_m2", "canopy_tide_height_m"))]
