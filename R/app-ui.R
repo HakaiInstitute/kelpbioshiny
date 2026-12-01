@@ -116,9 +116,17 @@ app_ui <- function() {
     nav_panel("Help", value = "help", step_main(help_ui())),
     footer = div(
       class = "border-top text-center small text-body-secondary pt-4 mt-4",
-      sprintf("kelpbioshiny v%s \u00b7 Hakai Institute \u00b7 Poisson Consulting", utils::packageVersion("kelpbioshiny"))
+      sprintf("kelpbioshiny v%s", utils::packageVersion("kelpbioshiny")),
+      HTML("&middot;"),
+      footer_link("https://hakai.org", "Hakai Institute"),
+      HTML("&middot;"),
+      footer_link("https://www.poissonconsulting.ca", "Poisson Consulting")
     )
   )
+}
+
+footer_link <- function(href, text) {
+  tags$a(href = href, target = "_blank", rel = "noopener", class = "link-secondary", text)
 }
 
 styles_version <- function() {
