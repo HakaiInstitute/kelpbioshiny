@@ -94,7 +94,7 @@ mod_models_ui <- function(id) {
   hub <- tagList(
     page_header(
       "Models",
-      "Fit each model to your data, your data appended to a public dataset, or use a model pre-fit to a public dataset.",
+      "Fit each model to your data, your data appended to a public dataset, or use a model pre-fit to a public dataset. Each fit runs in the background and can take several minutes, depending on data size.",
       uiOutput(ns("fit_all_ui"), inline = TRUE)
     ),
     # While fits run: the model fitting, a full-width bar and the fits queued.

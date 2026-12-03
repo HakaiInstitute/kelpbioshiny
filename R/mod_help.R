@@ -61,7 +61,7 @@ guide_extras <- list(
         "A run is for one species: for beds with both species, complete a run for each."
       ),
       tagList(
-        "Upload an Excel workbook with one sheet per kind of data, or a CSV file per sheet, or try the example workbook. ",
+        "Upload an Excel workbook with one sheet per kind of data, or a CSV file per sheet named after it (e.g., weight.csv), or try the example workbook. ",
         actionLink("help_to_format", help_pages[["format"]]),
         " lists the sheets and their columns."
       ),
@@ -71,7 +71,7 @@ guide_extras <- list(
   models = function() {
     guide_points(
       "Choose a source for each model: your data, your data appended to reference data, a model pre-fit to reference data, or none.",
-      "Select Fit all to fit the models in the background. If a fit has warnings, check its Diagnostics tab, follow the advice in the warning and refit. Use estimates only from models that converged."
+      "Select Fit all to fit the models in the background. Each fit can take several minutes (depending on data size), and its progress shows above the models. If a fit has warnings, check its Diagnostics tab, follow the advice in the warning and refit. Use estimates only from models that converged."
     )
   },
   estimates = function() {
