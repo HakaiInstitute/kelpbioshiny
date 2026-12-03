@@ -5,7 +5,11 @@
 # name in the page, so a screen reader reads "Models complete", and order-first
 # shows it before the name.
 step_title <- function(value) {
-  span(class = "kb-step-title d-inline-flex align-items-center gap-2", steps[[value]], span(class = "order-first d-inline-flex", step_marker_switch(value)))
+  span(
+    class = "kb-step-title d-inline-flex align-items-center gap-2",
+    steps[[value]],
+    span(class = "order-first d-inline-flex", step_marker_switch(value))
+  )
 }
 
 # The navbar's markers and kelp drawing are in the page from the start and
@@ -19,7 +23,10 @@ step_title <- function(value) {
 step_marker_switch <- function(value) {
   number <- match(value, names(steps))
   lapply(c("todo", "done", "warning", "error", "busy"), function(state) {
-    conditionalPanel(sprintf("(output.mark_%s || 'todo') === '%s'", value, state), step_marker(number, state))
+    conditionalPanel(
+      sprintf("(output.mark_%s || 'todo') === '%s'", value, state),
+      step_marker(number, state)
+    )
   })
 }
 
@@ -28,7 +35,10 @@ step_marker_switch <- function(value) {
 species_art_switch <- function() {
   default <- names(species_info)[[1]]
   lapply(names(species_info), function(species) {
-    conditionalPanel(sprintf("(input['data-species'] || '%s') === '%s'", default, species), kelp_art(species))
+    conditionalPanel(
+      sprintf("(input['data-species'] || '%s') === '%s'", default, species),
+      kelp_art(species)
+    )
   })
 }
 
@@ -42,7 +52,10 @@ brand <- function() {
     div(
       class = "lh-sm",
       div(class = "fs-5 fw-semibold", "kelpbio"),
-      div(class = "small fw-normal kb-brand-subtitle d-none d-xl-block", "Estimate kelp biomass")
+      div(
+        class = "small fw-normal kb-brand-subtitle d-none d-xl-block",
+        "Estimate kelp biomass"
+      )
     )
   )
 }
@@ -57,7 +70,11 @@ loading_screen <- function() {
     role = "status",
     kelp_art(names(species_info)[[1]], "kb-loading-art"),
     div(class = "fs-5 fw-semibold", "kelpbio"),
-    div(class = "d-flex align-items-center gap-2 text-body-secondary", lucide("loader-2", "kb-spin"), "Loading")
+    div(
+      class = "d-flex align-items-center gap-2 text-body-secondary",
+      lucide("loader-2", "kb-spin"),
+      "Loading"
+    )
   )
 }
 
@@ -74,9 +91,11 @@ fit_activity <- function() {
       "activity",
       span(
         class = "kb-progress badge rounded-pill d-inline-flex align-items-center gap-2 border border-primary-subtle bg-primary-subtle text-primary-emphasis kb-tabular",
-        lucide("loader-2", "kb-spin"), span(class = "visually-hidden", "Fitting"),
+        lucide("loader-2", "kb-spin"),
+        span(class = "visually-hidden", "Fitting"),
         textOutput("activity_label", inline = TRUE),
-        textOutput("activity_queued", inline = TRUE) |> tagAppendAttributes(class = "d-none d-xxl-inline")
+        textOutput("activity_queued", inline = TRUE) |>
+          tagAppendAttributes(class = "d-none d-xxl-inline")
       ),
       class = "text-decoration-none"
     )
@@ -99,18 +118,42 @@ app_ui <- function() {
     # while they recalculate, so the text and controls around a slow figure
     # stay legible; only the figure fades (figure_plot()), and a table hides
     # behind its spinner.
-    header = tagList(useBusyIndicators(pulse = FALSE), busyIndicatorOptions(fade_opacity = 1, fade_selector = "html"), tags$head(
-      # Versioned by the file's modification time, so a browser fetches the
-      # stylesheet again when it changes rather than using a cached copy.
-      tags$link(rel = "stylesheet", href = paste0("styles.css?v=", styles_version())),
-      tags$link(rel = "icon", type = "image/png", href = "favicon-96x96.png")
-    ), loading_screen()),
+    header = tagList(
+      useBusyIndicators(pulse = FALSE),
+      busyIndicatorOptions(fade_opacity = 1, fade_selector = "html"),
+      tags$head(
+        # Versioned by the file's modification time, so a browser fetches the
+        # stylesheet again when it changes rather than using a cached copy.
+        tags$link(
+          rel = "stylesheet",
+          href = paste0("styles.css?v=", styles_version())
+        ),
+        tags$link(rel = "icon", type = "image/png", href = "favicon-96x96.png")
+      ),
+      loading_screen()
+    ),
     nav_spacer(),
     nav_item(fit_activity()),
-    nav_panel(step_title("data"), value = "data", step_main(mod_data_ui("data"))),
-    nav_panel(step_title("models"), value = "models", step_main(mod_models_ui("models"))),
-    nav_panel(step_title("estimates"), value = "estimates", step_main(mod_estimates_ui("estimates"))),
-    nav_panel(step_title("export"), value = "export", step_main(mod_export_ui("export"))),
+    nav_panel(
+      step_title("data"),
+      value = "data",
+      step_main(mod_data_ui("data"))
+    ),
+    nav_panel(
+      step_title("models"),
+      value = "models",
+      step_main(mod_models_ui("models"))
+    ),
+    nav_panel(
+      step_title("estimates"),
+      value = "estimates",
+      step_main(mod_estimates_ui("estimates"))
+    ),
+    nav_panel(
+      step_title("export"),
+      value = "export",
+      step_main(mod_export_ui("export"))
+    ),
     # Help is not a step, so its tab carries no marker. The spacer above already
     # pushes the tabs right, so Help needs none of its own.
     nav_panel("Help", value = "help", step_main(help_ui())),
@@ -126,7 +169,13 @@ app_ui <- function() {
 }
 
 footer_link <- function(href, text) {
-  tags$a(href = href, target = "_blank", rel = "noopener", class = "link-secondary", text)
+  tags$a(
+    href = href,
+    target = "_blank",
+    rel = "noopener",
+    class = "link-secondary",
+    text
+  )
 }
 
 styles_version <- function() {

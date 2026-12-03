@@ -12,26 +12,46 @@
 # kept for status (ready, warning, error), always with an icon and text.
 
 app_palette <- list(
-  bg = "#f4f6f8", fg = "#1b2733", card = "#ffffff",
-  primary = "#346a9e", muted = "#eef2f5", muted_fg = "#546070",
-  accent = "#e6eef6", accent_fg = "#224b74", accent_border = "#c3d5e8",
+  bg = "#f4f6f8",
+  fg = "#1b2733",
+  card = "#ffffff",
+  primary = "#346a9e",
+  muted = "#eef2f5",
+  muted_fg = "#546070",
+  accent = "#e6eef6",
+  accent_fg = "#224b74",
+  accent_border = "#c3d5e8",
   secondary_fg = "#2a3644",
   # info is the kelp forest's green: informational notes and data coverage, kept
   # bluer than the status green (success) so it is not read as "ready".
-  info = "#2e6a5f", info_bg = "#e4f0ed", info_border = "#bdd8d1", info_fg = "#1d4943",
+  info = "#2e6a5f",
+  info_bg = "#e4f0ed",
+  info_border = "#bdd8d1",
+  info_fg = "#1d4943",
   # input: the border of inputs, selects and radios, at 3:1 contrast on white (WCAG 1.4.11).
-  border = "#d8dfe6", input = "#8794a0", ring = "#4e879e", ring_rgb = "78, 135, 158",
+  border = "#d8dfe6",
+  input = "#8794a0",
+  ring = "#4e879e",
+  ring_rgb = "78, 135, 158",
   # The navbar: white text on deep water, the open step and the kelp drawing in sand,
   # a pale tint of the backlit blade: saturated orange vibrates as text on navy.
-  navbar_bg = "#18304a", navbar_border = "#11243a", navbar_fg = "rgba(255, 255, 255, 0.75)",
-  navbar_hover = "#ffffff", navbar_active = "#ecd9b0", navbar_brand = "#ffffff"
+  navbar_bg = "#18304a",
+  navbar_border = "#11243a",
+  navbar_fg = "rgba(255, 255, 255, 0.75)",
+  navbar_hover = "#ffffff",
+  navbar_active = "#ecd9b0",
+  navbar_brand = "#ffffff"
 )
 
 app_status_colours <- list(
-  success = "#187c49", success_muted = "#daf7e3",
+  success = "#187c49",
+  success_muted = "#daf7e3",
   # warning_fg keeps small warning text (badges, notices) at WCAG AA contrast on
   # warning_muted and white.
-  warning = "#a76100", warning_fg = "#8a5000", warning_muted = "#fff0cc", warning_border = "#f3d68f",
+  warning = "#a76100",
+  warning_fg = "#8a5000",
+  warning_muted = "#fff0cc",
+  warning_border = "#f3d68f",
   danger = "#c62a1f"
 )
 
@@ -48,8 +68,18 @@ app_theme <- function() {
     danger = col$danger,
     info = col$info,
     light = "#ffffff",
-    base_font = bslib::font_collection(bslib::font_google("Inter", wght = "400..700", local = FALSE), "system-ui", "sans-serif"),
-    code_font = bslib::font_collection("ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"),
+    base_font = bslib::font_collection(
+      bslib::font_google("Inter", wght = "400..700", local = FALSE),
+      "system-ui",
+      "sans-serif"
+    ),
+    code_font = bslib::font_collection(
+      "ui-monospace",
+      "SFMono-Regular",
+      "Menlo",
+      "Consolas",
+      "monospace"
+    ),
     "font-size-base" = "0.875rem",
     "line-height-base" = 1.5,
     "headings-font-weight" = 600,
@@ -60,7 +90,10 @@ app_theme <- function() {
     "border-radius-sm" = "0.375rem",
     "border-radius-lg" = "0.625rem",
     "border-radius-xl" = "0.875rem",
-    "box-shadow-sm" = sprintf("0 0 0 1px %s, 0 1px 3px rgba(14, 26, 32, 0.08)", col$border),
+    "box-shadow-sm" = sprintf(
+      "0 0 0 1px %s, 0 1px 3px rgba(14, 26, 32, 0.08)",
+      col$border
+    ),
     "link-color" = col$primary,
     "link-decoration" = "none",
     "link-hover-decoration" = "underline",
@@ -96,7 +129,10 @@ app_theme <- function() {
     "input-border-color" = col$input,
     "form-check-input-border" = sprintf("1px solid %s", col$input),
     "input-focus-border-color" = col$ring,
-    "input-focus-box-shadow" = sprintf("0 0 0 3px rgba(%s, 0.25)", col$ring_rgb),
+    "input-focus-box-shadow" = sprintf(
+      "0 0 0 3px rgba(%s, 0.25)",
+      col$ring_rgb
+    ),
     "form-label-font-weight" = 500,
     "badge-font-size" = "0.75rem",
     "badge-font-weight" = 500,
@@ -133,7 +169,11 @@ app_theme <- function() {
     "nav-tabs-border-color" = col$border,
     "nav-tabs-link-active-bg" = col$card,
     "nav-tabs-link-active-color" = col$primary,
-    "nav-tabs-link-active-border-color" = paste(col$border, col$border, col$card),
+    "nav-tabs-link-active-border-color" = paste(
+      col$border,
+      col$border,
+      col$card
+    ),
     "nav-pills-link-active-bg" = col$accent,
     "nav-pills-link-active-color" = col$accent_fg,
     # Popovers (help text)
@@ -160,7 +200,10 @@ app_theme <- function() {
     # The one rule on a Bootstrap class: Bootstrap has no variable for a
     # navbar border, and the navbar needs a hairline to stand apart from the
     # page. The selector matches bslib's own, which removes it.
-    bslib::bs_add_rules(sprintf(".bslib-page-navbar .navbar { border-bottom: var(--bs-border-width) solid %s; }", col$navbar_border))
+    bslib::bs_add_rules(sprintf(
+      ".bslib-page-navbar .navbar { border-bottom: var(--bs-border-width) solid %s; }",
+      col$navbar_border
+    ))
 }
 
 # reactable styles from the theme's CSS variables.
@@ -172,11 +215,20 @@ app_table_theme <- reactable::reactableTheme(
   cellPadding = "0.5rem 0.75rem",
   style = list(fontFamily = "inherit", fontSize = "0.875rem"),
   headerStyle = list(
-    background = "var(--bs-tertiary-bg)", color = "var(--bs-secondary-color)", fontWeight = 500,
+    background = "var(--bs-tertiary-bg)",
+    color = "var(--bs-secondary-color)",
+    fontWeight = 500,
     borderBottomColor = "var(--bs-border-color)"
   ),
-  paginationStyle = list(color = "var(--bs-secondary-color)", borderTopColor = "var(--bs-border-color)"),
-  pageButtonStyle = list(border = "1px solid var(--bs-border-color)", borderRadius = "0.375rem", margin = "0 0.125rem"),
+  paginationStyle = list(
+    color = "var(--bs-secondary-color)",
+    borderTopColor = "var(--bs-border-color)"
+  ),
+  pageButtonStyle = list(
+    border = "1px solid var(--bs-border-color)",
+    borderRadius = "0.375rem",
+    margin = "0 0.125rem"
+  ),
   pageButtonHoverStyle = list(background = "var(--bs-primary-bg-subtle)")
 )
 

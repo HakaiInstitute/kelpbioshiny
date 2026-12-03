@@ -25,14 +25,26 @@ if (any(c("--help", "-h") %in% args)) {
 }
 unknown <- setdiff(args, "--check")
 if (length(unknown)) {
-  cat("Unknown option: ", paste(unknown, collapse = " "), "\n\n", usage, "\n", sep = "")
+  cat(
+    "Unknown option: ",
+    paste(unknown, collapse = " "),
+    "\n\n",
+    usage,
+    "\n",
+    sep = ""
+  )
   quit(status = 1)
 }
 
 full_check <- "--check" %in% args
 message("Build: install, document, test", if (full_check) " + R CMD check")
 
-devtools::install(build = FALSE, quick = TRUE, dependencies = FALSE, upgrade = FALSE)
+devtools::install(
+  build = FALSE,
+  quick = TRUE,
+  dependencies = FALSE,
+  upgrade = FALSE
+)
 
 if (requireNamespace("roxygen2md", quietly = TRUE)) {
   roxygen2md::roxygen2md()

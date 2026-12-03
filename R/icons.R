@@ -42,6 +42,7 @@ lucide_paths <- list(
 lucide <- function(name, class = NULL) {
   HTML(sprintf(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="%s" aria-hidden="true">%s</svg>',
-    paste(c("kb-icon", class), collapse = " "), lucide_paths[[name]]
+    paste(c("kb-icon", class), collapse = " "),
+    lucide_paths[[name]]
   ))
 }

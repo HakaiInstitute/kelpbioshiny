@@ -51,10 +51,18 @@ pkgload::load_all(quiet = TRUE)
 
 write_workbook <- function(sheets, name, species, census = is_census(species)) {
   for (id in names(sheets)) {
-    if ("year" %in% names(sheets[[id]])) sheets[[id]]$year <- as.integer(sheets[[id]]$year)
+    if ("year" %in% names(sheets[[id]])) {
+      sheets[[id]]$year <- as.integer(sheets[[id]]$year)
+    }
   }
   names(sheets) <- vapply(names(sheets), sheet_name, "", census = census)
-  writexl::write_xlsx(sheets, file.path("data-raw/workbooks", sprintf("kelpbio-%s-%s.xlsx", name, species)))
+  writexl::write_xlsx(
+    sheets,
+    file.path(
+      "data-raw/workbooks",
+      sprintf("kelpbio-%s-%s.xlsx", name, species)
+    )
+  )
 }
 
 # A census of the surveys of a measured sample: each survey's plants drawn
@@ -62,11 +70,20 @@ write_workbook <- function(sheets, name, species, census = is_census(species)) {
 # at its site in other years, or else anywhere.
 census_rows <- function(survey, size) {
   plants <- lapply(seq_len(nrow(survey)), function(i) {
-    pool <- size$diameter_mm[size$site == survey$site[i] & size$year == survey$year[i]]
-    if (length(pool) == 0) pool <- size$diameter_mm[size$site == survey$site[i]]
-    if (length(pool) == 0) pool <- size$diameter_mm
+    pool <- size$diameter_mm[
+      size$site == survey$site[i] & size$year == survey$year[i]
+    ]
+    if (length(pool) == 0) {
+      pool <- size$diameter_mm[size$site == survey$site[i]]
+    }
+    if (length(pool) == 0) {
+      pool <- size$diameter_mm
+    }
     diameter <- pool[sample.int(length(pool), survey$plants[i], replace = TRUE)]
-    data.frame(survey_id = rep(survey$survey_id[i], length(diameter)), diameter_mm = diameter)
+    data.frame(
+      survey_id = rep(survey$survey_id[i], length(diameter)),
+      diameter_mm = diameter
+    )
   })
   do.call(rbind, plants)
 }
@@ -78,8 +95,16 @@ census_rows <- function(survey, size) {
 canopy_prefit_rows <- function(species, canopy) {
   fit <- prefit_fit("cover", species, "hakai")
   sites <- fit_sites(fit)
-  maps <- canopy[sample.int(nrow(canopy), length(sites)), c("canopy_area_m2", "canopy_tide_height_m", "classified_area_m2")]
-  rows <- data.frame(site = sites, year = max(as.integer(fit$meta$year_levels)) + 1L, maps, row.names = NULL)
+  maps <- canopy[
+    sample.int(nrow(canopy), length(sites)),
+    c("canopy_area_m2", "canopy_tide_height_m", "classified_area_m2")
+  ]
+  rows <- data.frame(
+    site = sites,
+    year = max(as.integer(fit$meta$year_levels)) + 1L,
+    maps,
+    row.names = NULL
+  )
   rbind(rows, transform(rows[1, ], site = "New site"))
 }
 
@@ -88,10 +113,15 @@ canopy_prefit_rows <- function(species, canopy) {
 # data stay the ones tested.
 demo_weight_rows <- function(weight) {
   withr::with_seed(7, {
-    weight <- weight[weight$site %in% c("cedar_bay", "otter_cove") & weight$year == "2020", ]
-    do.call(rbind, lapply(split(weight, weight$site, drop = TRUE), function(g) {
-      g[sample.int(nrow(g), 15), ]
-    }))
+    weight <- weight[
+      weight$site %in% c("cedar_bay", "otter_cove") & weight$year == "2020",
+    ]
+    do.call(
+      rbind,
+      lapply(split(weight, weight$site, drop = TRUE), function(g) {
+        g[sample.int(nrow(g), 15), ]
+      })
+    )
   })
 }
 
@@ -108,13 +138,21 @@ repeated_rows <- function(survey, canopy) {
   third$plot_area_m2 <- 230
   third$canopy_area_m2 <- 30.5
   third$canopy_tide_height_m <- 0.9
-  survey <- rbind(survey[seq_len(max(which(key))), ], third, survey[-seq_len(max(which(key))), ])
+  survey <- rbind(
+    survey[seq_len(max(which(key))), ],
+    third,
+    survey[-seq_len(max(which(key))), ]
+  )
 
   key <- canopy$site == "otter_cove" & canopy$year == 2020
   maps <- canopy[rep(which(key), 2), ]
   maps$canopy_area_m2 <- c(9600, 4100)
   maps$canopy_tide_height_m <- c(0.3, 1.6)
-  canopy <- rbind(canopy[seq_len(max(which(key))), ], maps, canopy[-seq_len(max(which(key))), ])
+  canopy <- rbind(
+    canopy[seq_len(max(which(key))), ],
+    maps,
+    canopy[-seq_len(max(which(key))), ]
+  )
   list(survey = survey, canopy = canopy)
 }
 
@@ -130,9 +168,16 @@ demo[c("survey", "canopy")] <- repeated_rows(demo$survey, demo$canopy)
 write_workbook(demo, "2-demo-seed29", "nereo")
 census <- full[c("weight", "size", "survey")]
 census$size <- census_rows(full$survey, full$size)
-census$survey <- census$survey[setdiff(names(census$survey), c("plants", "plot_area_m2", "canopy_area_m2", "canopy_tide_height_m"))]
+census$survey <- census$survey[setdiff(
+  names(census$survey),
+  c("plants", "plot_area_m2", "canopy_area_m2", "canopy_tide_height_m")
+)]
 write_workbook(census, "3-census", "nereo", census = TRUE)
-write_workbook(list(canopy = canopy_prefit_rows("nereo", full$canopy)), "4-canopy-prefit", "nereo")
+write_workbook(
+  list(canopy = canopy_prefit_rows("nereo", full$canopy)),
+  "4-canopy-prefit",
+  "nereo"
+)
 bad <- full
 bad$weight$year[c(3, 17)] <- NA
 flown <- which(!is.na(bad$survey$plot_area_m2))[1:3]

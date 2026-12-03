@@ -611,7 +611,11 @@ mod_data_server <- function(id, store) {
     # The example links to its file, so it can be opened outside the app.
     output$workbook_name <- renderUI({
       url <- store$workbook_url()
-      if (is.null(url)) store$workbook() else external_link(url, store$workbook())
+      if (is.null(url)) {
+        store$workbook()
+      } else {
+        external_link(url, store$workbook())
+      }
     })
 
     # When the loaded sheets change, open the first sheet with a data error, or
@@ -706,8 +710,11 @@ welcome_card <- function(ns) {
         !!!lapply(names(steps), step_item)
       ),
       div(
-        "Read the ", inline_link(ns("guide"), "user guide"), ", ",
-        inline_link(ns("welcome_format"), "data requirements"), ", and ",
+        "Read the ",
+        inline_link(ns("guide"), "user guide"),
+        ", ",
+        inline_link(ns("welcome_format"), "data requirements"),
+        ", and ",
         inline_link(ns("welcome_methods"), "methods")
       )
     )
@@ -736,7 +743,14 @@ sheet_tabs <- function(ns) {
           tagAppendAttributes(
             class = "d-flex flex-column gap-2 kb-sheet-status"
           ) |>
-          tagAppendChildren(sheet_status(ns, NULL, id, "missing", NULL, census = FALSE)),
+          tagAppendChildren(sheet_status(
+            ns,
+            NULL,
+            id,
+            "missing",
+            NULL,
+            census = FALSE
+          )),
         uiOutput(ns(paste0("body_", id)))
       )
     )
@@ -824,7 +838,10 @@ sheet_status <- function(ns, sheet, id, state, sources, census) {
       ),
       div(
         class = "small",
-        actionLink(ns(paste0("format_", id)), "Review this sheet's data requirements")
+        actionLink(
+          ns(paste0("format_", id)),
+          "Review this sheet's data requirements"
+        )
       )
     ))
   }

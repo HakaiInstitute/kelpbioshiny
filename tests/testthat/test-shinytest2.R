@@ -17,13 +17,17 @@ test_that("the app boots, loads the example and shows the Models step without Ja
 
   app$click("data-example")
   app$wait_for_idle()
-  expect_true(app$get_js("!!document.querySelector('#data-tab_label_weight .kb-icon')"))
+  expect_true(app$get_js(
+    "!!document.querySelector('#data-tab_label_weight .kb-icon')"
+  ))
 
   app$set_inputs(step = "models")
   app$wait_for_idle()
   expect_match(app$get_text("#models-status_size"), "Not fitted")
 
   logs <- app$get_logs()
-  js_errors <- logs$message[logs$location == "chromote" & logs$level %in% c("error", "throw")]
+  js_errors <- logs$message[
+    logs$location == "chromote" & logs$level %in% c("error", "throw")
+  ]
   expect_identical(js_errors, character())
 })

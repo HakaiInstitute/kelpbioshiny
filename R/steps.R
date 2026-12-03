@@ -5,10 +5,22 @@
 app_purpose <- "Get annual estimates of kelp biomass by site from in situ surveys and canopy maps, using Bayesian methods in the kelpbio R package."
 
 app_steps <- list(
-  data = list(label = "Data", description = "Load your in situ survey and canopy map data."),
-  models = list(label = "Models", description = "Fit the models, or use pre-fit ones."),
-  estimates = list(label = "Estimates", description = "Review biomass and model estimates."),
-  export = list(label = "Export", description = "Save the estimates, or rerun the whole analysis in R.")
+  data = list(
+    label = "Data",
+    description = "Load your in situ survey and canopy map data."
+  ),
+  models = list(
+    label = "Models",
+    description = "Fit the models, or use pre-fit ones."
+  ),
+  estimates = list(
+    label = "Estimates",
+    description = "Review biomass and model estimates."
+  ),
+  export = list(
+    label = "Export",
+    description = "Save the estimates, or rerun the whole analysis in R."
+  )
 )
 
 steps <- vapply(app_steps, `[[`, "", "label")

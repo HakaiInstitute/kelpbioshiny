@@ -57,7 +57,9 @@ guide_extras <- list(
   data = function() {
     guide_points(
       tagList(
-        "In the sidebar, choose the species and, for ", em("Nereocystis"), ", whether every plant was measured or only a sample. ",
+        "In the sidebar, choose the species and, for ",
+        em("Nereocystis"),
+        ", whether every plant was measured or only a sample. ",
         "A run is for one species: for beds with both species, complete a run for each."
       ),
       tagList(
@@ -95,7 +97,12 @@ guide_extras <- list(
 learn_more <- function(...) {
   links <- list(...)
   n <- length(links)
-  separators <- c(rep(", ", max(n - 2, 0)), if (n > 1) if (n > 2) ", and " else " and ")
+  separators <- c(
+    rep(", ", max(n - 2, 0)),
+    if (n > 1) {
+      if (n > 2) ", and " else " and "
+    }
+  )
   div(
     class = "small",
     "Learn more: ",
@@ -106,14 +113,30 @@ learn_more <- function(...) {
 }
 
 guide_learn_more <- list(
-  data = function() learn_more(
-    inline_link("help_to_format_guide", help_pages[["format"]])
-  ),
-  models = function() learn_more(
-    methods_link("modelling-approach", "Modelling approach"),
-    tags$a(href = kelpbio_link("prefit"), target = "_blank", rel = "noopener", "Pre-fit models", .noWS = "outside"),
-    tags$a(href = kelpbio_link("diagnostics"), target = "_blank", rel = "noopener", "Diagnostics", .noWS = "outside")
-  )
+  data = function() {
+    learn_more(
+      inline_link("help_to_format_guide", help_pages[["format"]])
+    )
+  },
+  models = function() {
+    learn_more(
+      methods_link("modelling-approach", "Modelling approach"),
+      tags$a(
+        href = kelpbio_link("prefit"),
+        target = "_blank",
+        rel = "noopener",
+        "Pre-fit models",
+        .noWS = "outside"
+      ),
+      tags$a(
+        href = kelpbio_link("diagnostics"),
+        target = "_blank",
+        rel = "noopener",
+        "Diagnostics",
+        .noWS = "outside"
+      )
+    )
+  }
 )
 
 # The workflow: which sheets feed which models, and how the models combine
@@ -131,7 +154,11 @@ flow_node <- function(kind, title, detail = NULL) {
 flow_sheet <- function(id, name = tags$code(sheet_name(id))) {
   detail <- paste0("One row per ", row_html(sheet_row(id)))
   if (id == "size") {
-    detail <- paste0(detail, "; in a census, ", row_html(sheet_row(id, census = TRUE)))
+    detail <- paste0(
+      detail,
+      "; in a census, ",
+      row_html(sheet_row(id, census = TRUE))
+    )
   }
   flow_node("sheet", name, HTML(detail))
 }
@@ -300,7 +327,8 @@ format_sections <- function() {
   sections <- kelpbio_vignette("data-format", "format-")
   sections <- Filter(
     function(x) {
-      !x$id %in% c("format-datasets", "format-columns", "format-checking-the-data")
+      !x$id %in%
+        c("format-datasets", "format-columns", "format-checking-the-data")
     },
     sections
   )
@@ -444,7 +472,12 @@ help_format_ui <- function() {
         format_tabs()
       ),
       lapply(rest, function(x) {
-        panel(x$title, id = x$id, class = "kb-anchor", div(class = "kb-article", x$html))
+        panel(
+          x$title,
+          id = x$id,
+          class = "kb-anchor",
+          div(class = "kb-article", x$html)
+        )
       })
     )
   )
@@ -506,7 +539,12 @@ guide_glossary <- function() {
         tags$dd(
           class = "col-md-9 text-body-secondary mb-3",
           div(topic_body(topic)),
-          if (!is.null(help_url(key))) div(class = "small mt-1", external_link(help_url(key), "Learn more"))
+          if (!is.null(help_url(key))) {
+            div(
+              class = "small mt-1",
+              external_link(help_url(key), "Learn more")
+            )
+          }
         )
       )
     })
@@ -634,7 +672,9 @@ help_guide_ui <- function() {
           lapply(names(steps), function(value) {
             step_item(
               value,
-              if (!is.null(guide_learn_more[[value]])) guide_learn_more[[value]](),
+              if (!is.null(guide_learn_more[[value]])) {
+                guide_learn_more[[value]]()
+              },
               guide_extras[[value]](),
               small = FALSE
             )
@@ -733,7 +773,10 @@ help_about_ui <- function() {
       panel(
         "Hakai Institute data",
         description = reference_licence,
-        div(class = "text-body-secondary", markdown(kelpbiodata::kelpbiodata_attribution())),
+        div(
+          class = "text-body-secondary",
+          markdown(kelpbiodata::kelpbiodata_attribution())
+        ),
         citation_block(
           "citation_kelpbiodata",
           "kelpbiodata",

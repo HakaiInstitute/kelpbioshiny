@@ -7,13 +7,25 @@ test_that("each fitted model's page draws its estimates and diagnostics", {
     store$fit_all()
     finish_fits(session, runner)
 
-    ready <- names(Filter(function(status) status$kind == "ready", store$statuses()))
+    ready <- names(Filter(
+      function(status) status$kind == "ready",
+      store$statuses()
+    ))
     expect_length(ready, 6)
     for (cid in ready) {
-      for (name in c("parameters", "convergence", "convergence_overall", "verdict", "sensitivity", "tab_description")) {
+      for (name in c(
+        "parameters",
+        "convergence",
+        "convergence_overall",
+        "verdict",
+        "sensitivity",
+        "tab_description"
+      )) {
         value <- output[[sprintf("models-%s-%s", cid, name)]]
         # renderUI() gives list(html, deps); the tables, their JSON.
-        if (is.list(value)) value <- value$html
+        if (is.list(value)) {
+          value <- value$html
+        }
         expect_true(nzchar(value), label = paste(cid, name))
       }
     }

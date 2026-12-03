@@ -1,6 +1,9 @@
 test_that("only the source select in the open view sets a model's source", {
   shiny::testServer(store_app(mod_models_server, "models"), {
-    session$setInputs(`models-source_weight` = "user", `models-weight-source` = "user")
+    session$setInputs(
+      `models-source_weight` = "user",
+      `models-weight-source` = "user"
+    )
     session$setInputs(`models-source_weight` = "prefit_hakai")
     expect_identical(store$sources()[["weight"]], "prefit_hakai")
 

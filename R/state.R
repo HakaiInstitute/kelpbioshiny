@@ -12,18 +12,35 @@ TICK_MS <- 200
 # settings it was fitted with once it starts. The transitions below are pure, so
 # they can be tested without a session.
 
-new_record <- function(status = "idle", fit = NULL, error = NULL, settings = NULL, warnings = NULL) {
-  list(status = status, fit = fit, error = error, settings = settings, warnings = warnings)
+new_record <- function(
+  status = "idle",
+  fit = NULL,
+  error = NULL,
+  settings = NULL,
+  warnings = NULL
+) {
+  list(
+    status = status,
+    fit = fit,
+    error = error,
+    settings = settings,
+    warnings = warnings
+  )
 }
 
 # A model's prior and sampler settings, as recorded with its fit.
-fit_settings <- function(priors, sampler) list(priors = priors, sampler = sampler)
+fit_settings <- function(priors, sampler) {
+  list(priors = priors, sampler = sampler)
+}
 
 # Whether the settings now differ from those a fit used. Values are compared as
 # shown, so a setting edited and then put back is unchanged.
 settings_changed <- function(fitted, current) {
   shown <- function(settings) {
-    c(paste(settings$priors$name, format_prior(settings$priors)), vapply(settings$sampler, format, ""))
+    c(
+      paste(settings$priors$name, format_prior(settings$priors)),
+      vapply(settings$sampler, format, "")
+    )
   }
   !identical(shown(fitted), shown(current))
 }
@@ -36,7 +53,10 @@ record_status <- function(records) vapply(records, `[[`, "", "status")
 # is fitted to the in situ survey biomass, out of date. A queued cover fit stays queued:
 # it runs after the models it needs.
 invalidate_cover <- function(records, ids) {
-  if (any(ids %in% survey_ids) && records$cover$status %in% c("fitting", "fitted", "failed")) {
+  if (
+    any(ids %in% survey_ids) &&
+      records$cover$status %in% c("fitting", "fitted", "failed")
+  ) {
     records$cover <- new_record()
   }
   records
@@ -63,9 +83,15 @@ reset_ids <- function(records, ids) {
 
 # Whether any model's priors differ from the defaults for `species`.
 priors_edited <- function(priors, species) {
-  any(vapply(component_ids, function(id) {
-    any(format_prior(priors[[id]]) != format_prior(default_priors(id, species)))
-  }, logical(1)))
+  any(vapply(
+    component_ids,
+    function(id) {
+      any(
+        format_prior(priors[[id]]) != format_prior(default_priors(id, species))
+      )
+    },
+    logical(1)
+  ))
 }
 
 cancel_records <- function(records) {
@@ -92,13 +118,20 @@ start_record <- function(records, id, settings = NULL) {
 # cancelled or reset in the meantime is discarded.
 finish_record <- function(records, id, fit, warnings = NULL) {
   if (records[[id]]$status == "fitting") {
-    records[[id]] <- new_record("fitted", fit = fit, settings = records[[id]]$settings, warnings = warnings)
+    records[[id]] <- new_record(
+      "fitted",
+      fit = fit,
+      settings = records[[id]]$settings,
+      warnings = warnings
+    )
   }
   records
 }
 
 fail_record <- function(records, id, message) {
-  if (records[[id]]$status %in% c("queued", "fitting")) records[[id]] <- new_record("failed", error = message)
+  if (records[[id]]$status %in% c("queued", "fitting")) {
+    records[[id]] <- new_record("failed", error = message)
+  }
   records
 }
 
@@ -124,8 +157,15 @@ fitting_id <- function(records) {
 # fitting it; two notes: `prior` (prior_warning, from its prior
 # sensitivity) when a prior is influencing an estimate; and `outdated` when its current `settings` differ from
 # those it was fitted with.
-component_status <- function(source, sheet, record, prefit = NULL, cover_blocked = FALSE, prior_warning = FALSE,
-                             settings = NULL) {
+component_status <- function(
+  source,
+  sheet,
+  record,
+  prefit = NULL,
+  cover_blocked = FALSE,
+  prior_warning = FALSE,
+  settings = NULL
+) {
   if (source == "none") {
     return(list(kind = "not-used", source = source))
   }
@@ -147,13 +187,20 @@ component_status <- function(source, sheet, record, prefit = NULL, cover_blocked
   if (record$status == "fitted") {
     convergence <- fit_convergence(record$fit)
   }
-  switch(record$status,
+  switch(
+    record$status,
     queued = list(kind = "queued", source = source),
     fitting = list(kind = "fitting", source = source),
     fitted = list(
-      kind = "ready", source = source, convergence = convergence$convergence,
-      divergence = convergence$divergence, fit_warnings = record$warnings, prior = prior_warning,
-      outdated = !is.null(record$settings) && !is.null(settings) && settings_changed(record$settings, settings)
+      kind = "ready",
+      source = source,
+      convergence = convergence$convergence,
+      divergence = convergence$divergence,
+      fit_warnings = record$warnings,
+      prior = prior_warning,
+      outdated = !is.null(record$settings) &&
+        !is.null(settings) &&
+        settings_changed(record$settings, settings)
     ),
     failed = list(kind = "failed", source = source, message = record$error),
     list(kind = "not-fitted", source = source, blocked = cover_blocked)
@@ -164,7 +211,11 @@ is_ready_status <- function(status) status$kind %in% c("ready", "not-used")
 is_pending_status <- function(status) status$kind %in% c("queued", "fitting")
 # Only a fit that did not converge or that kelpbio warned about has a warning:
 # prior sensitivity is a note to check a valid fit.
-has_warning <- function(status) isTRUE(status$convergence) || isTRUE(status$divergence) || length(status$fit_warnings) > 0
+has_warning <- function(status) {
+  isTRUE(status$convergence) ||
+    isTRUE(status$divergence) ||
+    length(status$fit_warnings) > 0
+}
 
 # Why a fit did not converge, by kelpbio's kb_converged() verdict:
 # `divergence` when its divergent transitions exceed kelpbio's limit, which a
@@ -172,7 +223,8 @@ has_warning <- function(status) isTRUE(status$convergence) || isTRUE(status$dive
 # such as a parameter whose R-hat or ESS is flagged, which more thinning fixes.
 fit_convergence <- function(fit) {
   fit_summary <- summary(fit)
-  divergence <- fit_summary$perc_divergent > default_arg(kb_converged, "max_perc_divergent")
+  divergence <- fit_summary$perc_divergent >
+    default_arg(kb_converged, "max_perc_divergent")
   unconverged <- !all(fit_summary$coefficients$converged)
   list(
     convergence = !fit_summary$converged && (unconverged || !divergence),
@@ -194,7 +246,9 @@ sensitivity_flags <- function(rows) {
 
 # kb_sensitivity() rows flag a prior warning when a prior is influencing an
 # estimate.
-prior_flagged <- function(rows) !is.null(rows) && length(sensitivity_flags(rows)$influencing) > 0
+prior_flagged <- function(rows) {
+  !is.null(rows) && length(sensitivity_flags(rows)$influencing) > 0
+}
 
 # In situ survey biomass needs the weight and size models, each in use.
 survey_possible <- function(sources) all(sources[survey_ids] != "none")
@@ -203,27 +257,60 @@ survey_possible <- function(sources) all(sources[survey_ids] != "none")
 # fitted once in situ survey biomass can be predicted, and its data are the surveys with
 # canopy imagery (none counts as no data). prior_warnings flags, by model, a fit
 # whose priors influence its estimates, and settings each model's current settings.
-component_statuses <- function(sources, sheets, records, prefits = list(), prior_warnings = list(),
-                               settings = list()) {
+component_statuses <- function(
+  sources,
+  sheets,
+  records,
+  prefits = list(),
+  prior_warnings = list(),
+  settings = list()
+) {
   status <- function(id, sheet = sheets[[components[[id]]$sheet]], ...) {
     component_status(
-      sources[[id]], sheet, records[[id]], ...,
+      sources[[id]],
+      sheet,
+      records[[id]],
+      ...,
       prior_warning = isTRUE(prior_warnings[[id]]),
       settings = settings[[id]]
     )
   }
   ids <- setdiff(component_ids, "cover")
-  statuses <- lapply(stats::setNames(ids, ids), function(id) status(id, prefit = prefits[[id]]))
-  ready <- all(vapply(statuses[survey_ids], is_ready_status, logical(1))) && survey_possible(sources)
+  statuses <- lapply(stats::setNames(ids, ids), function(id) {
+    status(id, prefit = prefits[[id]])
+  })
+  ready <- all(vapply(statuses[survey_ids], is_ready_status, logical(1))) &&
+    survey_possible(sources)
   survey <- sheets$survey
-  flown <- if (!is.null(survey) && is.null(survey$error) && nrow(drone_surveys(survey$rows)) == 0) NULL else survey
-  c(statuses, list(cover = status("cover", flown, prefit = prefits$cover, cover_blocked = !ready)))
+  flown <- if (
+    !is.null(survey) &&
+      is.null(survey$error) &&
+      nrow(drone_surveys(survey$rows)) == 0
+  ) {
+    NULL
+  } else {
+    survey
+  }
+  c(
+    statuses,
+    list(
+      cover = status(
+        "cover",
+        flown,
+        prefit = prefits$cover,
+        cover_blocked = !ready
+      )
+    )
+  )
 }
 
 # A model fitted to your data can be fitted now: it has checked data and, for the
 # cover calibration, the models in in situ survey biomass are ready.
 can_fit <- function(status) {
-  fits_here(status$source) && (status$kind %in% c("failed", "ready") || (status$kind == "not-fitted" && !status$blocked))
+  fits_here(status$source) &&
+    (status$kind %in%
+      c("failed", "ready") ||
+      (status$kind == "not-fitted" && !status$blocked))
 }
 
 # The models Fit all queues: those not yet fitted, failed, or fitted with
@@ -231,17 +318,26 @@ can_fit <- function(status) {
 # cover calibration joins when the weight and size models are in use and each
 # is ready, already pending, or in the same batch.
 fit_all_plan <- function(statuses, invalid = character()) {
-  candidates <- Filter(function(id) {
-    status <- statuses[[id]]
-    fits_here(status$source) && (status$kind %in% c("not-fitted", "failed") || isTRUE(status$outdated))
-  }, component_ids)
+  candidates <- Filter(
+    function(id) {
+      status <- statuses[[id]]
+      fits_here(status$source) &&
+        (status$kind %in% c("not-fitted", "failed") || isTRUE(status$outdated))
+    },
+    component_ids
+  )
   skipped <- intersect(candidates, invalid)
   ids <- setdiff(candidates, invalid)
   if ("cover" %in% ids) {
     on_track <- function(id) {
-      statuses[[id]]$source != "none" && (is_ready_status(statuses[[id]]) || is_pending_status(statuses[[id]]) || id %in% ids)
+      statuses[[id]]$source != "none" &&
+        (is_ready_status(statuses[[id]]) ||
+          is_pending_status(statuses[[id]]) ||
+          id %in% ids)
     }
-    if (!all(vapply(survey_ids, on_track, logical(1)))) ids <- setdiff(ids, "cover")
+    if (!all(vapply(survey_ids, on_track, logical(1)))) {
+      ids <- setdiff(ids, "cover")
+    }
   }
   list(ids = unname(ids), skipped = unname(skipped))
 }
@@ -256,17 +352,32 @@ estimate_availability <- function(id, statuses, sources, sheets) {
     status <- statuses[[id]]
     model <- lower_label(id)
     if (status$source == "census" && status$kind == "ready") {
-      return(unavailable("The size sheet is a census of every counted plant, so no size model is fitted: in situ survey biomass weighs each plant."))
+      return(unavailable(
+        "The size sheet is a census of every counted plant, so no size model is fitted: in situ survey biomass weighs each plant."
+      ))
     }
-    return(switch(status$kind,
+    return(switch(
+      status$kind,
       "ready" = list(available = TRUE),
-      "not-used" = unavailable(sprintf("The %s model is not used in this run.", model)),
-      "no-data" = unavailable(if (id == "cover") {
-        "The cover calibration needs in situ surveys with canopy imagery: add plot_area_m2, canopy_area_m2 and canopy_tide_height_m to the survey_in_situ sheet."
-      } else {
-        sprintf("The %s model has no data. Add a %s sheet on the Data step.", model, components[[id]]$sheet)
-      }),
-      "data-error" = unavailable(sprintf("The %s sheet failed its data check.", components[[id]]$sheet)),
+      "not-used" = unavailable(sprintf(
+        "The %s model is not used in this run.",
+        model
+      )),
+      "no-data" = unavailable(
+        if (id == "cover") {
+          "The cover calibration needs in situ surveys with canopy imagery: add plot_area_m2, canopy_area_m2 and canopy_tide_height_m to the survey_in_situ sheet."
+        } else {
+          sprintf(
+            "The %s model has no data. Add a %s sheet on the Data step.",
+            model,
+            components[[id]]$sheet
+          )
+        }
+      ),
+      "data-error" = unavailable(sprintf(
+        "The %s sheet failed its data check.",
+        components[[id]]$sheet
+      )),
       "queued" = ,
       "fitting" = unavailable(sprintf("The %s model is fitting.", model)),
       "failed" = unavailable(sprintf("The %s model failed to fit.", model)),
@@ -288,19 +399,33 @@ estimate_availability <- function(id, statuses, sources, sheets) {
     return(if (is.null(reason)) list(available = TRUE) else unavailable(reason))
   }
   if (!survey_possible(sources)) {
-    return(unavailable(sprintf("%s needs the weight and size models, each fitted to your data or pre-fit.", estimate_label(id))))
+    return(unavailable(sprintf(
+      "%s needs the weight and size models, each fitted to your data or pre-fit.",
+      estimate_label(id)
+    )))
   }
   if (is.null(sheets$survey)) {
-    return(unavailable("In situ survey biomass needs a survey_in_situ sheet. Add one on the Data step."))
+    return(unavailable(
+      "In situ survey biomass needs a survey_in_situ sheet. Add one on the Data step."
+    ))
   }
   if (!is.null(sheets$survey$error)) {
     return(unavailable("The survey_in_situ sheet failed its data check."))
   }
-  blocking <- survey_ids[!vapply(statuses[survey_ids], is_ready_status, logical(1))]
+  blocking <- survey_ids[
+    !vapply(statuses[survey_ids], is_ready_status, logical(1))
+  ]
   if (length(blocking) > 0) {
     return(unavailable(sprintf(
       "Every model in use needs to be ready first. %s.",
-      paste(sprintf("%s: %s", vapply(blocking, label_of, ""), vapply(statuses[blocking], block_reason, "")), collapse = "; ")
+      paste(
+        sprintf(
+          "%s: %s",
+          vapply(blocking, label_of, ""),
+          vapply(statuses[blocking], block_reason, "")
+        ),
+        collapse = "; "
+      )
     )))
   }
   list(available = TRUE)
@@ -314,7 +439,8 @@ output_availability <- function(sources, statuses) {
       return(sprintf("%s unavailable: no %s model", label, lower_label(id)))
     }
     if (!is_ready_status(statuses[[id]])) {
-      state <- switch(statuses[[id]]$kind,
+      state <- switch(
+        statuses[[id]]$kind,
         "no-data" = "has no data",
         "data-error" = "has a data error",
         "queued" = ,
@@ -322,13 +448,22 @@ output_availability <- function(sources, statuses) {
         "failed" = "failed to fit",
         "is not fitted yet"
       )
-      return(sprintf("%s unavailable: the %s model %s", label, lower_label(id), state))
+      return(sprintf(
+        "%s unavailable: the %s model %s",
+        label,
+        lower_label(id),
+        state
+      ))
     }
     NULL
   }
   availability <- function(label, ids) {
     reasons <- unlist(lapply(ids, reason, label = label))
-    if (length(reasons) == 0) list(available = TRUE) else list(available = FALSE, reason = reasons[[1]])
+    if (length(reasons) == 0) {
+      list(available = TRUE)
+    } else {
+      list(available = FALSE, reason = reasons[[1]])
+    }
   }
   list(
     wet = list(available = TRUE),
@@ -342,16 +477,42 @@ output_availability <- function(sources, statuses) {
 # dataset for a combined `source` (fit_rows()), as list(fn, args). The
 # cover calibration is fitted to the in situ survey biomass from the weight and size
 # models in use (`fits`) and the surveys (fit_cover_calibration()).
-fit_call <- function(id, species, sheets, priors, sampler, progress_dir, fits = list(), census = FALSE, source = "user") {
+fit_call <- function(
+  id,
+  species,
+  sheets,
+  priors,
+  sampler,
+  progress_dir,
+  fits = list(),
+  census = FALSE,
+  source = "user"
+) {
   settings <- list(
-    priors = prior_list(priors), chains = fit_draws$chains, niters = fit_draws$niters, nthin = sampler$nthin,
-    control = list(adapt_delta = sampler$adapt_delta), seed = as.integer(sampler$seed), progress = "none", progress_dir = progress_dir
+    priors = prior_list(priors),
+    chains = fit_draws$chains,
+    niters = fit_draws$niters,
+    nthin = sampler$nthin,
+    control = list(adapt_delta = sampler$adapt_delta),
+    seed = as.integer(sampler$seed),
+    progress = "none",
+    progress_dir = progress_dir
   )
   if (id == "cover") {
-    return(list(fn = fit_cover_calibration, args = c(list(species = species), survey_biomass_args(fits$weight, fits$size, sheets, census), settings)))
+    return(list(
+      fn = fit_cover_calibration,
+      args = c(
+        list(species = species),
+        survey_biomass_args(fits$weight, fits$size, sheets, census),
+        settings
+      )
+    ))
   }
   rows <- fit_rows(id, species, sheets[[components[[id]]$sheet]]$rows, source)
-  list(fn = kelpbio_fn("fit", id, species), args = c(list(data = rows), settings))
+  list(
+    fn = kelpbio_fn("fit", id, species),
+    args = c(list(data = rows), settings)
+  )
 }
 
 # Fit runners -------------------------------------------------------------------
@@ -378,11 +539,18 @@ start_daemons <- function() {
   # A fit's function is sent as a reference to its namespace, which a daemon
   # loads: from source when the app was loaded with load_all(), as in development,
   # so the daemons run the same code as the app; otherwise installed.
-  source_path <- if (requireNamespace("pkgload", quietly = TRUE) && pkgload::is_dev_package("kelpbioshiny")) {
+  source_path <- if (
+    requireNamespace("pkgload", quietly = TRUE) &&
+      pkgload::is_dev_package("kelpbioshiny")
+  ) {
     pkgload::pkg_path(system.file(package = "kelpbioshiny"))
   }
   mirai::everywhere(
-    if (is.null(source_path)) loadNamespace("kelpbioshiny") else pkgload::load_all(source_path, quiet = TRUE),
+    if (is.null(source_path)) {
+      loadNamespace("kelpbioshiny")
+    } else {
+      pkgload::load_all(source_path, quiet = TRUE)
+    },
     source_path = source_path,
     .min = n,
     .compute = compute_profile
@@ -392,7 +560,9 @@ start_daemons <- function() {
 
 # jarl-ignore unused_function: called from inst/app/global.R.
 stop_daemons <- function() {
-  if (mirai::daemons_set(.compute = compute_profile)) mirai::daemons(0, .compute = compute_profile)
+  if (mirai::daemons_set(.compute = compute_profile)) {
+    mirai::daemons(0, .compute = compute_profile)
+  }
   invisible()
 }
 
@@ -466,7 +636,9 @@ result_cache <- function() {
       cached_inputs <<- inputs
     }
     key <- rlang::hash(args)
-    if (is.null(values[[key]])) values[[key]] <- compute()
+    if (is.null(values[[key]])) {
+      values[[key]] <- compute()
+    }
     values[[key]]
   }
 }
@@ -483,10 +655,16 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   s$workbook_url <- reactiveVal(NULL)
   s$sheets <- reactiveVal(list())
   s$sources <- reactiveVal(default_sources(list()))
-  s$priors <- reactiveVal(lapply(component_ids, default_priors, species = "nereo"))
+  s$priors <- reactiveVal(lapply(
+    component_ids,
+    default_priors,
+    species = "nereo"
+  ))
   # One seed for the session, shared by every model until one is changed.
   seed <- new_seed()
-  s$samplers <- reactiveVal(lapply(component_ids, function(id) default_sampler(seed)))
+  s$samplers <- reactiveVal(lapply(component_ids, function(id) {
+    default_sampler(seed)
+  }))
   s$records <- reactiveVal(idle_records())
   # The kind of Nereocystis size data (size_data_info), and whether the run is a
   # census, so the size sheet holds every counted plant and no size model is
@@ -518,9 +696,15 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   s$statuses <- reactive({
     sources <- s$sources()
     prefit_ids <- Filter(function(id) is_prefit(sources[[id]]), component_ids)
-    prior_warnings <- lapply(component_ids, function(id) prior_flagged(s$sensitivity[[id]]()))
+    prior_warnings <- lapply(component_ids, function(id) {
+      prior_flagged(s$sensitivity[[id]]())
+    })
     component_statuses(
-      sources, s$sheets(), s$records(), lapply(prefit_ids, s$prefit), prior_warnings,
+      sources,
+      s$sheets(),
+      s$records(),
+      lapply(prefit_ids, s$prefit),
+      prior_warnings,
       s$settings()
     )
   })
@@ -530,14 +714,22 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   s$settings <- reactive({
     priors <- s$priors()
     samplers <- s$samplers()
-    lapply(component_ids, function(id) fit_settings(priors[[id]], samplers[[id]]))
+    lapply(component_ids, function(id) {
+      fit_settings(priors[[id]], samplers[[id]])
+    })
   })
   # The settings behind each model's results: those it was fitted with, or the
   # current settings while it has no fit.
   s$run_settings <- reactive({
     records <- s$records()
     current <- s$settings()
-    lapply(component_ids, function(id) if (records[[id]]$status == "fitted") records[[id]]$settings else current[[id]])
+    lapply(component_ids, function(id) {
+      if (records[[id]]$status == "fitted") {
+        records[[id]]$settings
+      } else {
+        current[[id]]
+      }
+    })
   })
 
   # The fit a model contributes: its pre-fit model, or its fit to your data once
@@ -568,11 +760,20 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   fits <- dedupe(reactive(lapply(component_ids, s$fit_of)))
   survey_inputs <- dedupe(reactive({
     f <- fits()
-    c(survey_biomass_args(f$weight, f$size, s$sheets(), s$census()), list(wetdry = f$wetdry, carbon = f$carbon, nitrogen = f$nitrogen))
+    c(
+      survey_biomass_args(f$weight, f$size, s$sheets(), s$census()),
+      list(wetdry = f$wetdry, carbon = f$carbon, nitrogen = f$nitrogen)
+    )
   }))
   canopy_inputs <- dedupe(reactive({
     f <- fits()
-    list(fit = f$cover, canopy = s$sheets()$canopy$rows, wetdry = f$wetdry, carbon = f$carbon, nitrogen = f$nitrogen)
+    list(
+      fit = f$cover,
+      canopy = s$sheets()$canopy$rows,
+      wetdry = f$wetdry,
+      carbon = f$carbon,
+      nitrogen = f$nitrogen
+    )
   }))
   # The sites chosen to stand in for sites a model has no data for, by model
   # (stand_in_sites()), and those of them that are sites of the fits in use.
@@ -603,9 +804,17 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
     sites <- s$representative_site("survey")
     survey_cache(a, list(measure, per_area, pool_by, sites), function() {
       with_kb_warnings(kb_predict_biomass_in_situ(
-        a$weight, a$size, a$survey, a$wetdry, a$carbon, a$nitrogen,
-        measure = measure, per_area = per_area, pool_by = pool_by,
-        representative_site = sites, progress = "none"
+        a$weight,
+        a$size,
+        a$survey,
+        a$wetdry,
+        a$carbon,
+        a$nitrogen,
+        measure = measure,
+        per_area = per_area,
+        pool_by = pool_by,
+        representative_site = sites,
+        progress = "none"
       ))
     })
   }
@@ -615,8 +824,14 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
     sites <- s$representative_site("canopy")
     canopy_cache(a, list(measure, pool_by, sites), function() {
       with_kb_warnings(kb_predict_biomass_canopy(
-        a$fit, a$canopy, a$wetdry, a$carbon, a$nitrogen,
-        measure = measure, pool_by = pool_by, representative_site = sites
+        a$fit,
+        a$canopy,
+        a$wetdry,
+        a$carbon,
+        a$nitrogen,
+        measure = measure,
+        pool_by = pool_by,
+        representative_site = sites
       ))
     })
   }
@@ -626,11 +841,20 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   s$setting_errors <- reactive({
     priors <- s$priors()
     samplers <- s$samplers()
-    lapply(component_ids, function(id) list(priors = prior_errors(priors[[id]]), sampler = sampler_errors(samplers[[id]])))
+    lapply(component_ids, function(id) {
+      list(
+        priors = prior_errors(priors[[id]]),
+        sampler = sampler_errors(samplers[[id]])
+      )
+    })
   })
   s$invalid <- reactive({
     errors <- s$setting_errors()
-    component_ids[vapply(errors, function(e) length(e$priors) + length(e$sampler) > 0, logical(1))]
+    component_ids[vapply(
+      errors,
+      function(e) length(e$priors) + length(e$sampler) > 0,
+      logical(1)
+    )]
   })
   s$fit_plan <- reactive(fit_all_plan(s$statuses(), s$invalid()))
 
@@ -641,15 +865,26 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   s$overlaps <- reactive({
     sheets <- s$sheets()
     sources <- s$sources()
-    lapply(component_ids, function(id) reference_overlap(id, s$species(), sheets[[components[[id]]$sheet]]$rows, sources[[id]]))
+    lapply(component_ids, function(id) {
+      reference_overlap(
+        id,
+        s$species(),
+        sheets[[components[[id]]$sheet]]$rows,
+        sources[[id]]
+      )
+    })
   })
   # In situ survey biomass can be predicted, so the cover calibration can be fitted.
   s$survey_ready <- reactive(isTRUE(s$estimates()$survey$available))
   s$outputs <- reactive(output_availability(s$sources(), s$statuses()))
   # Each estimate on the Estimates step: list(available, reason).
   s$estimates <- reactive({
-    lapply(estimate_ids, estimate_availability,
-      statuses = s$statuses(), sources = s$sources(), sheets = s$sheets()
+    lapply(
+      estimate_ids,
+      estimate_availability,
+      statuses = s$statuses(),
+      sources = s$sources(),
+      sheets = s$sheets()
     )
   })
   # A run has an estimate of its own to save once it has a biomass estimate or
@@ -672,7 +907,14 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   # An error is announced at once (role alert); other notices wait for the
   # screen reader to finish (role status).
   s$notify <- function(text, type = "message", title = NULL, duration = 4) {
-    ui <- div(role = if (type == "error") "alert" else "status", if (is.null(title)) text else tagList(div(class = "fw-semibold", title), div(text)))
+    ui <- div(
+      role = if (type == "error") "alert" else "status",
+      if (is.null(title)) {
+        text
+      } else {
+        tagList(div(class = "fw-semibold", title), div(text))
+      }
+    )
     showNotification(ui, type = type, duration = duration, session = session)
   }
 
@@ -681,30 +923,45 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   # when it would discard a fit or an edited prior. Cancel runs `cancel`, which
   # puts the input that asked for the change back.
   pending_reset <- NULL
-  s$confirm_reset <- function(ids, action, cancel = function() NULL, resets_priors = FALSE) {
+  s$confirm_reset <- function(
+    ids,
+    action,
+    cancel = function() NULL,
+    resets_priors = FALSE
+  ) {
     fitted <- reset_ids(isolate(s$records()), ids)
-    edited <- resets_priors && priors_edited(isolate(s$priors()), isolate(s$species()))
+    edited <- resets_priors &&
+      priors_edited(isolate(s$priors()), isolate(s$species()))
     if (length(fitted) == 0 && !edited) {
       return(action())
     }
     pending_reset <<- list(action = action, cancel = cancel)
     showModal(
       modalDialog(
-        title = span(id = "reset_title", if (length(fitted) > 0) "Discard fitted models?" else "Reset priors?"),
+        title = span(
+          id = "reset_title",
+          if (length(fitted) > 0) "Discard fitted models?" else "Reset priors?"
+        ),
         div(
           class = "d-flex flex-column gap-2",
           if (length(fitted) > 0) {
             div(sprintf(
               "This discards the %s of %s. %s to be fitted again.",
-              if (length(fitted) == 1) "fit" else "fits", and_list(vapply(fitted, label_of, "")),
+              if (length(fitted) == 1) "fit" else "fits",
+              and_list(vapply(fitted, label_of, "")),
               if (length(fitted) == 1) "It needs" else "They need"
             ))
           },
-          if (edited) div("Edited priors return to their defaults for the new species.")
+          if (edited) {
+            div("Edited priors return to their defaults for the new species.")
+          }
         ),
         footer = tagList(
           button("reset_cancel", "Cancel", variant = "outline"),
-          button("reset_continue", if (length(fitted) > 0) "Discard fits" else "Reset priors")
+          button(
+            "reset_continue",
+            if (length(fitted) > 0) "Discard fits" else "Reset priors"
+          )
         ),
         size = "s"
       ) |>
@@ -725,7 +982,9 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   running <- NULL
   stop_running <- function(cancel = FALSE) {
     if (!is.null(running)) {
-      if (cancel) runner$cancel()
+      if (cancel) {
+        runner$cancel()
+      }
       unlink(running$dir, recursive = TRUE)
     }
     running <<- NULL
@@ -736,9 +995,13 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   # model also stops its fit.
   set_records <- function(records) {
     s$records(records)
-    if (!is.null(running) && records[[running$id]]$status != "fitting") stop_running(cancel = TRUE)
+    if (!is.null(running) && records[[running$id]]$status != "fitting") {
+      stop_running(cancel = TRUE)
+    }
   }
-  update_records <- function(transition, ...) set_records(transition(isolate(s$records()), ...))
+  update_records <- function(transition, ...) {
+    set_records(transition(isolate(s$records()), ...))
+  }
 
   s$reset_fit <- function(id) update_records(reset_records, id)
 
@@ -753,20 +1016,40 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
     s$workbook_url(url)
     census <- isolate(s$census())
     species <- isolate(s$species())
-    s$sources(valid_sources(default_sources(sheets, census, species), census, sheets, species))
+    s$sources(valid_sources(
+      default_sources(sheets, census, species),
+      census,
+      sheets,
+      species
+    ))
   }
 
   # Every sheet of `rows` from the one file, checked.
   checked_sheets <- function(rows, file) {
-    check_sheets(rows, lapply(rows, function(x) file), isolate(s$species()), isolate(s$census()))
+    check_sheets(
+      rows,
+      lapply(rows, function(x) file),
+      isolate(s$species()),
+      isolate(s$census())
+    )
   }
 
   # The sheets checked again, after a change of species or kind of size data.
   recheck_sheets <- function() {
     sheets <- isolate(s$sheets())
-    sheets <- check_sheets(lapply(sheets, `[[`, "rows"), lapply(sheets, `[[`, "file"), isolate(s$species()), isolate(s$census()))
+    sheets <- check_sheets(
+      lapply(sheets, `[[`, "rows"),
+      lapply(sheets, `[[`, "file"),
+      isolate(s$species()),
+      isolate(s$census())
+    )
     s$sheets(sheets)
-    s$sources(valid_sources(isolate(s$sources()), isolate(s$census()), sheets, isolate(s$species())))
+    s$sources(valid_sources(
+      isolate(s$sources()),
+      isolate(s$census()),
+      sheets,
+      isolate(s$species())
+    ))
   }
 
   # The example workbook of the species (example_rows()), with every sheet.
@@ -774,7 +1057,11 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
     s$size_data("sample")
     species <- isolate(s$species())
     file <- example_file(species)
-    apply_sheets(checked_sheets(example_rows(species), file), file, example_url(species))
+    apply_sheets(
+      checked_sheets(example_rows(species), file),
+      file,
+      example_url(species)
+    )
   }
 
   # A Nereocystis size sheet named for one kind of size data (in a workbook's
@@ -782,30 +1069,56 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   # be changed by hand. The fits are reset by the load itself.
   guess_size_data <- function(names) {
     guess <- size_data_guess(names)
-    if (is.null(guess) || isolate(s$species()) != "nereo" || identical(guess, isolate(s$size_data()))) {
+    if (
+      is.null(guess) ||
+        isolate(s$species()) != "nereo" ||
+        identical(guess, isolate(s$size_data()))
+    ) {
       return()
     }
     s$size_data(guess)
     s$notify(
-      sprintf("From the %s sheet. Change it under Size data if it is wrong.", size_sheet_names[[guess]]),
-      title = sprintf("Size data set to %s", size_data_info[[guess]]$label), duration = 8
+      sprintf(
+        "From the %s sheet. Change it under Size data if it is wrong.",
+        size_sheet_names[[guess]]
+      ),
+      title = sprintf("Size data set to %s", size_data_info[[guess]]$label),
+      duration = 8
     )
   }
 
   # A workbook that cannot be read, or has no sheet named after a model, leaves
   # the data as they were.
   s$load_workbook <- function(file, path) {
-    names <- tryCatch(readxl::excel_sheets(path), error = function(e) character())
+    names <- tryCatch(readxl::excel_sheets(path), error = function(e) {
+      character()
+    })
     guess_size_data(names)
-    rows <- tryCatch(read_workbook(path, isolate(s$census())), error = function(e) e)
+    rows <- tryCatch(
+      read_workbook(path, isolate(s$census())),
+      error = function(e) e
+    )
     if (inherits(rows, "error")) {
-      s$notify(condition_text(rows), type = "error", title = sprintf("%s could not be read", file), duration = 10)
+      s$notify(
+        condition_text(rows),
+        type = "error",
+        title = sprintf("%s could not be read", file),
+        duration = 10
+      )
       return()
     }
     if (length(rows) == 0) {
       s$notify(
-        sprintf("Name each sheet after its data: %s.", and_list(c(vapply(setdiff(sheet_ids, "size"), sheet_name, ""), size_sheet_names))),
-        type = "error", title = sprintf("%s has no sheet kelpbio reads", file), duration = 10
+        sprintf(
+          "Name each sheet after its data: %s.",
+          and_list(c(
+            vapply(setdiff(sheet_ids, "size"), sheet_name, ""),
+            size_sheet_names
+          ))
+        ),
+        type = "error",
+        title = sprintf("%s has no sheet kelpbio reads", file),
+        duration = 10
       )
       return()
     }
@@ -818,24 +1131,48 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   s$load_csv <- function(id, file, path) {
     rows <- tryCatch(read_csv_rows(path), error = function(e) e)
     if (inherits(rows, "error")) {
-      s$notify(condition_text(rows), type = "error", title = sprintf("%s could not be read", file), duration = 10)
+      s$notify(
+        condition_text(rows),
+        type = "error",
+        title = sprintf("%s could not be read", file),
+        duration = 10
+      )
       return()
     }
-    if (id == "size") guess_size_data(sub("\\.[^.]*$", "", file))
+    if (id == "size") {
+      guess_size_data(sub("\\.[^.]*$", "", file))
+    }
     cid <- sheet_component(id)
-    if (!is.null(cid)) s$reset_fit(cid)
+    if (!is.null(cid)) {
+      s$reset_fit(cid)
+    }
     sheets <- isolate(s$sheets())
     all_rows <- lapply(sheets, `[[`, "rows")
     files <- lapply(sheets, `[[`, "file")
     all_rows[[id]] <- rows
     files[[id]] <- file
-    sheets <- check_sheets(all_rows, files, isolate(s$species()), isolate(s$census()))
+    sheets <- check_sheets(
+      all_rows,
+      files,
+      isolate(s$species()),
+      isolate(s$census())
+    )
     s$sheets(sheets)
     sources <- isolate(s$sources())
-    if (!is.null(cid) && "user" %in% components[[cid]]$sources && model_has_data(cid, sheets) && !fits_here(sources[[cid]])) {
+    if (
+      !is.null(cid) &&
+        "user" %in% components[[cid]]$sources &&
+        model_has_data(cid, sheets) &&
+        !fits_here(sources[[cid]])
+    ) {
       sources[[cid]] <- "user"
     }
-    s$sources(valid_sources(sources, isolate(s$census()), sheets, isolate(s$species())))
+    s$sources(valid_sources(
+      sources,
+      isolate(s$census()),
+      sheets,
+      isolate(s$species())
+    ))
   }
 
   s$clear_data <- function() apply_sheets(list(), NULL)
@@ -918,9 +1255,13 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   # Navigation: the Models step shows the hub unless a model page was asked for.
   pending_model <- NULL
   s$go_to <- function(step, model = NULL) {
-    if (step == "models") pending_model <<- model %||% "hub"
+    if (step == "models") {
+      pending_model <<- model %||% "hub"
+    }
     if (identical(isolate(session$input$step), step)) {
-      if (step == "models") s$open(pending_model)
+      if (step == "models") {
+        s$open(pending_model)
+      }
       return()
     }
     nav_select("step", step, session = session)
@@ -981,7 +1322,11 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   # copied), for the navbar marker. A change of fits or sources changes the
   # results, so it resets.
   s$exported <- reactiveVal(FALSE)
-  observeEvent(list(s$records(), s$sources()), s$exported(FALSE), ignoreInit = TRUE)
+  observeEvent(
+    list(s$records(), s$sources()),
+    s$exported(FALSE),
+    ignoreInit = TRUE
+  )
 
   # Fit queue ------------------------------------------------------------------
   # Fits run one at a time in the background, so the session stays responsive
@@ -1019,11 +1364,22 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
     call <- tryCatch(
       {
         if (id == "cover" && !s$survey_ready()) {
-          stop("In situ survey biomass is not available: the weight and size models must be ready first.", call. = FALSE)
+          stop(
+            "In situ survey biomass is not available: the weight and size models must be ready first.",
+            call. = FALSE
+          )
         }
         fit_call(
-          id, s$species(), s$sheets(), s$priors()[[id]], s$samplers()[[id]], progress_dir,
-          fits = if (id == "cover") list(weight = s$fit_of("weight"), size = s$fit_of("size")), census = s$census(),
+          id,
+          s$species(),
+          s$sheets(),
+          s$priors()[[id]],
+          s$samplers()[[id]],
+          progress_dir,
+          fits = if (id == "cover") {
+            list(weight = s$fit_of("weight"), size = s$fit_of("size"))
+          },
+          census = s$census(),
           source = s$sources()[[id]]
         )
       },
@@ -1045,10 +1401,17 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
   # the model page notices.
   fit_failed <- function(id, message) {
     set_records(fail_record(s$records(), id, message))
-    s$notify(message, type = "error", title = sprintf("%s model failed", label_of(id)), duration = 10)
+    s$notify(
+      message,
+      type = "error",
+      title = sprintf("%s model failed", label_of(id)),
+      duration = 10
+    )
   }
 
-  fit_done <- function(id, fit, warnings) set_records(finish_record(s$records(), id, fit, warnings))
+  fit_done <- function(id, fit, warnings) {
+    set_records(finish_record(s$records(), id, fit, warnings))
+  }
 
   observe({
     records <- s$records()
@@ -1068,9 +1431,15 @@ new_store <- function(session, run_fit = mirai_fit_runner) {
     }
     isolate({
       id <- running$id
-      result <- tryCatch(runner$result(), error = function(e) list(error = condition_text(e)))
+      result <- tryCatch(runner$result(), error = function(e) {
+        list(error = condition_text(e))
+      })
       stop_running()
-      if (is.null(result$error)) fit_done(id, result$fit, result$warnings) else fit_failed(id, result$error)
+      if (is.null(result$error)) {
+        fit_done(id, result$fit, result$warnings)
+      } else {
+        fit_failed(id, result$error)
+      }
     })
   })
 

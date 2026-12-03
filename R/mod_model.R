@@ -7,9 +7,18 @@
 # advance; a census fits no model, so the size page shows only its notice.
 
 # The labels of each prior family's hyperparameter inputs (a, then b).
-prior_inputs <- list(normal = c("Mean", "SD"), lognormal = c("Mean (log)", "SD (log)"), exponential = "Rate")
+prior_inputs <- list(
+  normal = c("Mean", "SD"),
+  lognormal = c("Mean (log)", "SD (log)"),
+  exponential = "Rate"
+)
 
-model_tabs <- c(settings = "Settings", diagnostics = "Diagnostics", parameters = "Parameters", description = "Description")
+model_tabs <- c(
+  settings = "Settings",
+  diagnostics = "Diagnostics",
+  parameters = "Parameters",
+  description = "Description"
+)
 own_fit_tabs <- "settings"
 fit_tabs <- c("settings", "diagnostics", "parameters", "description")
 
@@ -17,11 +26,20 @@ mod_model_ui <- function(id, cid) {
   ns <- NS(id)
   def <- components[[cid]]
   tabs <- lapply(names(model_tabs), function(tab) {
-    nav_panel(model_tabs[[tab]], value = tab, div(class = "pt-4", uiOutput(ns(paste0("tab_", tab)))))
+    nav_panel(
+      model_tabs[[tab]],
+      value = tab,
+      div(class = "pt-4", uiOutput(ns(paste0("tab_", tab))))
+    )
   })
   tagList(
     actionLink(
-      ns("back"), span(class = "d-inline-flex align-items-center gap-1", lucide("arrow-left"), "All models"),
+      ns("back"),
+      span(
+        class = "d-inline-flex align-items-center gap-1",
+        lucide("arrow-left"),
+        "All models"
+      ),
       class = "small text-body-secondary d-inline-block mb-3"
     ),
     # As a step's header, with the model's status and source on a line under
@@ -74,7 +92,14 @@ mod_model_server <- function(id, store) {
         source
       }
       reference <- if (is_prefit(source)) prefit_reference(source)
-      list(mode = mode, reference = reference, name = sheet$name, file = sheet$file, error = !is.null(sheet$error), warnings = sheet$warnings)
+      list(
+        mode = mode,
+        reference = reference,
+        name = sheet$name,
+        file = sheet$file,
+        error = !is.null(sheet$error),
+        warnings = sheet$warnings
+      )
     }))
     # The kelpbio fit behind every number and figure: the pre-fit model, or the
     # fit to your data once fitted.
@@ -83,55 +108,104 @@ mod_model_server <- function(id, store) {
     # Prior sensitivity: of the fit to your data, shared with the other steps,
     # or of the pre-fit model.
     sensitivity <- reactive({
-      if (page()$mode == "prefit") kb_sensitivity(fitted_fit()) else req(store$sensitivity[[cid]]())
+      if (page()$mode == "prefit") {
+        kb_sensitivity(fitted_fit())
+      } else {
+        req(store$sensitivity[[cid]]())
+      }
     })
     errors <- reactive(store$setting_errors()[[cid]])
 
     # A pre-fit model shows only its diagnostics and description, and a census
     # no tabs. A pre-fit model opens on its parameters, as its diagnostics take
     # seconds to draw and are drawn only once their tab is opened.
-    tab_mode <- dedupe(reactive(if (page()$mode %in% c("prefit", "census")) page()$mode else "fit"))
+    tab_mode <- dedupe(reactive(
+      if (page()$mode %in% c("prefit", "census")) page()$mode else "fit"
+    ))
     observeEvent(tab_mode(), {
-      hidden <- switch(tab_mode(), prefit = own_fit_tabs, census = fit_tabs, character())
+      hidden <- switch(
+        tab_mode(),
+        prefit = own_fit_tabs,
+        census = fit_tabs,
+        character()
+      )
       for (tab in names(model_tabs)) {
-        if (tab %in% hidden) nav_hide("tab", tab, session = session) else nav_show("tab", tab, session = session)
+        if (tab %in% hidden) {
+          nav_hide("tab", tab, session = session)
+        } else {
+          nav_show("tab", tab, session = session)
+        }
       }
-      nav_select("tab", if (tab_mode() == "prefit") "parameters" else "settings", session = session)
+      nav_select(
+        "tab",
+        if (tab_mode() == "prefit") "parameters" else "settings",
+        session = session
+      )
     })
     # Once a fit to your data is ready, its page shows the diagnostics.
     ready <- dedupe(reactive(kind() == "ready"))
-    observeEvent(ready(), {
-      if (ready() && page()$mode == "user") nav_select("tab", "diagnostics", session = session)
-    }, ignoreInit = TRUE)
+    observeEvent(
+      ready(),
+      {
+        if (ready() && page()$mode == "user") {
+          nav_select("tab", "diagnostics", session = session)
+        }
+      },
+      ignoreInit = TRUE
+    )
 
     sync_source_select(input, session, "source", cid, store, view = cid)
 
     observeEvent(input$back, store$open("hub"))
     # Opens the model's sheet on the Data step, or the step without a sheet.
-    observeEvent(input$to_data, if (is.null(sheet())) store$go_to("data") else store$view_sheet(def$sheet))
+    observeEvent(
+      input$to_data,
+      if (is.null(sheet())) store$go_to("data") else store$view_sheet(def$sheet)
+    )
     observeEvent(input$fit, store$queue_fits(cid))
     observeEvent(input$cancel, store$cancel_fit(cid))
     observeEvent(input$view_estimates, store$open_estimate(cid))
-    observeEvent(input$settings_convergence, nav_select("tab", "settings", session = session))
-    observeEvent(input$settings_divergence, nav_select("tab", "settings", session = session))
+    observeEvent(
+      input$settings_convergence,
+      nav_select("tab", "settings", session = session)
+    )
+    observeEvent(
+      input$settings_divergence,
+      nav_select("tab", "settings", session = session)
+    )
     observeEvent(input$settings_prior, {
       nav_select("tab", "settings", session = session)
       accordion_panel_open("priors_open", "priors", session = session)
     })
     observeEvent(store$tab_request(), {
       request <- store$tab_request()
-      if (identical(request$id, cid)) nav_select("tab", request$tab, session = session)
+      if (identical(request$id, cid)) {
+        nav_select("tab", request$tab, session = session)
+      }
     })
 
     output$status <- renderUI(status_badge(status()))
 
     # The next step once the model is ready; until then Fit model is.
-    estimates_available <- dedupe(reactive(isTRUE(store$estimates()[[cid]]$available)))
+    estimates_available <- dedupe(reactive(isTRUE(
+      store$estimates()[[cid]]$available
+    )))
     output$view_estimates_ui <- renderUI({
-      if (estimates_available()) button(ns("view_estimates"), span("View estimates ", lucide("arrow-right")))
+      if (estimates_available()) {
+        button(
+          ns("view_estimates"),
+          span("View estimates ", lucide("arrow-right"))
+        )
+      }
     })
 
-    output$fit_action <- renderUI(fit_control(ns("fit"), ns("cancel"), status(), cid %in% store$invalid(), fit_label = "Fit model"))
+    output$fit_action <- renderUI(fit_control(
+      ns("fit"),
+      ns("cancel"),
+      status(),
+      cid %in% store$invalid(),
+      fit_label = "Fit model"
+    ))
 
     # The banner of the Models list, while this model is queued or fitting.
     # Rendered when the fit starts; only the bar and the percentage then update,
@@ -139,7 +213,11 @@ mod_model_server <- function(id, store) {
     output$fit_progress <- renderUI({
       req(kind() %in% c("queued", "fitting"))
       if (kind() == "queued") {
-        return(fit_progress("Queued", "Fits once the fits ahead of it finish", icon = lucide("clock", "text-primary")))
+        return(fit_progress(
+          "Queued",
+          "Fits once the fits ahead of it finish",
+          icon = lucide("clock", "text-primary")
+        ))
       }
       fit_progress(
         sprintf("Fitting the %s model", lower_label(cid)),
@@ -156,74 +234,160 @@ mod_model_server <- function(id, store) {
       mode <- page()$mode
       notice_ui <- if (mode == "prefit" && status$kind != "failed") {
         notice(
-          "layout-list", with_help(sprintf("Fitted in advance to %s", prefit_info[[page()$reference]]$data), "prefit")
+          "layout-list",
+          with_help(
+            sprintf(
+              "Fitted in advance to %s",
+              prefit_info[[page()$reference]]$data
+            ),
+            "prefit"
+          )
         )
       } else if (mode == "census" && status$kind == "ready") {
         notice(
-          "list-checks", with_help("Census of every counted plant", "census"),
+          "list-checks",
+          with_help("Census of every counted plant", "census"),
           "All plants measured, so in situ survey biomass weighs each plant.",
-          action = button(ns("to_data"), "View data", variant = "outline", size = "sm")
+          action = button(
+            ns("to_data"),
+            "View data",
+            variant = "outline",
+            size = "sm"
+          )
         )
       } else if (mode == "none") {
         notice(
-          "minus-circle", sprintf("%s is not used in this run", def$label),
+          "minus-circle",
+          sprintf("%s is not used in this run", def$label),
           if (cid == "cover") {
             "Add canopy imagery columns to the in situ surveys and a survey_canopy sheet of canopy maps to estimate canopy biomass."
           } else {
-            sprintf("Estimates that need %s are unavailable.", tolower(def$label))
+            sprintf(
+              "Estimates that need %s are unavailable.",
+              tolower(def$label)
+            )
           },
           tone = "muted"
         )
       } else if (cid == "cover" && status$kind == "no-data" && mode == "user") {
         notice(
-          "minus-circle", "No in situ surveys with canopy imagery",
+          "minus-circle",
+          "No in situ surveys with canopy imagery",
           "Add plot_area_m2, canopy_area_m2 and canopy_tide_height_m to the in situ surveys with canopy imagery to fit the cover calibration.",
-          tone = "muted", action = button(ns("to_data"), "View data", variant = "outline", size = "sm")
+          tone = "muted",
+          action = button(
+            ns("to_data"),
+            "View data",
+            variant = "outline",
+            size = "sm"
+          )
         )
       } else if (status$kind == "data-error") {
         notice(
-          "x-circle", warning_help$data_check$title, status$message,
+          "x-circle",
+          warning_help$data_check$title,
+          status$message,
           paste(
             warning_help$data_check$advice,
             # A pre-fit model stands in until the sheet is fixed.
-            if (any(is_prefit(def$sources))) sprintf("Meanwhile, choose the %s model as its source.", source_note(Filter(is_prefit, def$sources)[[1]]))
+            if (any(is_prefit(def$sources))) {
+              sprintf(
+                "Meanwhile, choose the %s model as its source.",
+                source_note(Filter(is_prefit, def$sources)[[1]])
+              )
+            }
           ),
-          tone = "warning", action = button(ns("to_data"), "View data", variant = "outline", size = "sm")
+          tone = "warning",
+          action = button(
+            ns("to_data"),
+            "View data",
+            variant = "outline",
+            size = "sm"
+          )
         )
       } else if (status$kind == "failed") {
-        notice("x-circle", warning_help$failed$title, status$message, tone = "warning")
+        notice(
+          "x-circle",
+          warning_help$failed$title,
+          status$message,
+          tone = "warning"
+        )
       } else if (status$kind == "not-fitted" && status$blocked) {
         if (survey_possible(store$sources())) {
-          notice("clock", "Fitted once in situ survey biomass is ready", "The weight and size models must be ready first.", tone = "muted")
+          notice(
+            "clock",
+            "Fitted once in situ survey biomass is ready",
+            "The weight and size models must be ready first.",
+            tone = "muted"
+          )
         } else {
-          notice("minus-circle", "Needs in situ survey biomass", "In situ survey biomass needs the weight and size models, each fitted to your data or pre-fit.", tone = "muted")
+          notice(
+            "minus-circle",
+            "Needs in situ survey biomass",
+            "In situ survey biomass needs the weight and size models, each fitted to your data or pre-fit.",
+            tone = "muted"
+          )
         }
       } else if (mode == "user" && status$kind == "ready") {
         tagList(
-          if (isTRUE(status$outdated)) notice("refresh-cw", warning_help$outdated$title, warning_help$outdated$advice, tone = "warning"),
-          if (isTRUE(status$convergence)) convergence_notice(ns("settings_convergence")),
-          if (isTRUE(status$divergence)) convergence_notice(ns("settings_divergence"), "divergence"),
+          if (isTRUE(status$outdated)) {
+            notice(
+              "refresh-cw",
+              warning_help$outdated$title,
+              warning_help$outdated$advice,
+              tone = "warning"
+            )
+          },
+          if (isTRUE(status$convergence)) {
+            convergence_notice(ns("settings_convergence"))
+          },
+          if (isTRUE(status$divergence)) {
+            convergence_notice(ns("settings_divergence"), "divergence")
+          },
           lapply(status$fit_warnings, fit_warning_notice),
-          prior_notice(store$sensitivity[[cid]](), prior_summary(fit()), ns("settings_prior"))
+          prior_notice(
+            store$sensitivity[[cid]](),
+            prior_summary(fit()),
+            ns("settings_prior")
+          )
         )
       }
       shared <- store$overlaps()[[cid]]
-      if (length(shared) > 0) notice_ui <- tagList(overlap_notice(cid, store$sources()[[cid]], shared), notice_ui)
-      if (length(notice_ui) > 0) div(class = "d-flex flex-column gap-2 mb-3", notice_ui)
+      if (length(shared) > 0) {
+        notice_ui <- tagList(
+          overlap_notice(cid, store$sources()[[cid]], shared),
+          notice_ui
+        )
+      }
+      if (length(notice_ui) > 0) {
+        div(class = "d-flex flex-column gap-2 mb-3", notice_ui)
+      }
     })
 
     # Tabs -----------------------------------------------------------------------
 
-    not_used <- function() empty_state("minus-circle", "Not used", "Choose a source above to use this model.")
+    not_used <- function() {
+      empty_state(
+        "minus-circle",
+        "Not used",
+        "Choose a source above to use this model."
+      )
+    }
     no_sheet <- function(what) {
       empty_state(
-        "file-spreadsheet", "No data uploaded", what,
-        div(class = "mt-2", button(ns("to_data"), "Go to data", variant = "outline"))
+        "file-spreadsheet",
+        "No data uploaded",
+        what,
+        div(
+          class = "mt-2",
+          button(ns("to_data"), "Go to data", variant = "outline")
+        )
       )
     }
 
     output$tab_settings <- renderUI({
-      switch(page()$mode,
+      switch(
+        page()$mode,
         user = tagList(
           panel(
             with_help("Sampler settings", "sampler"),
@@ -239,13 +403,24 @@ mod_model_server <- function(id, store) {
               accordion_panel(
                 "Show priors",
                 value = "priors",
-                div(class = "d-flex justify-content-end mb-2", button(ns("reset"), "Reset to defaults", "rotate-ccw", "ghost", "sm")),
+                div(
+                  class = "d-flex justify-content-end mb-2",
+                  button(
+                    ns("reset"),
+                    "Reset to defaults",
+                    "rotate-ccw",
+                    "ghost",
+                    "sm"
+                  )
+                ),
                 uiOutput(ns("priors"))
               )
             )
           )
         ),
-        "no-sheet" = no_sheet("Settings can be changed once there are data to fit."),
+        "no-sheet" = no_sheet(
+          "Settings can be changed once there are data to fit."
+        ),
         none = not_used(),
         NULL
       )
@@ -259,9 +434,15 @@ mod_model_server <- function(id, store) {
       if (mode == "prefit" && !is.null(fit())) {
         return(diagnostics_panel(ns, "the reference data"))
       }
-      switch(mode,
-        user = fit_pending_state(kind(), "Fit the model to check its convergence, prior sensitivity and posterior predictive check."),
-        "no-sheet" = no_sheet("Diagnostics appear once the model is fitted to your data."),
+      switch(
+        mode,
+        user = fit_pending_state(
+          kind(),
+          "Fit the model to check its convergence, prior sensitivity and posterior predictive check."
+        ),
+        "no-sheet" = no_sheet(
+          "Diagnostics appear once the model is fitted to your data."
+        ),
         none = not_used(),
         NULL
       )
@@ -272,13 +453,22 @@ mod_model_server <- function(id, store) {
       if (!is.null(fit())) {
         return(panel(
           "Parameter estimates",
-          description = with_help("With 95% compatibility intervals, to 3 significant figures.", "interval"),
+          description = with_help(
+            "With 95% compatibility intervals, to 3 significant figures.",
+            "interval"
+          ),
           reactable::reactableOutput(ns("parameters"))
         ))
       }
-      switch(page()$mode,
-        user = fit_pending_state(kind(), "Fit the model to see its parameter estimates."),
-        "no-sheet" = no_sheet("Parameter estimates appear once the model is fitted to your data."),
+      switch(
+        page()$mode,
+        user = fit_pending_state(
+          kind(),
+          "Fit the model to see its parameter estimates."
+        ),
+        "no-sheet" = no_sheet(
+          "Parameter estimates appear once the model is fitted to your data."
+        ),
         none = not_used(),
         NULL
       )
@@ -289,9 +479,15 @@ mod_model_server <- function(id, store) {
       if (!is.null(fit())) {
         return(description_panel(fit()))
       }
-      switch(page()$mode,
-        user = fit_pending_state(kind(), "Fit the model to see its description, with its fitted effects."),
-        "no-sheet" = no_sheet("The description appears once the model is fitted to your data."),
+      switch(
+        page()$mode,
+        user = fit_pending_state(
+          kind(),
+          "Fit the model to see its description, with its fitted effects."
+        ),
+        "no-sheet" = no_sheet(
+          "The description appears once the model is fitted to your data."
+        ),
         none = not_used(),
         NULL
       )
@@ -299,12 +495,22 @@ mod_model_server <- function(id, store) {
 
     output$parameters <- reactable::renderReactable({
       rows <- tidy(fitted_fit())[c("term", "estimate", "lower", "upper")]
-      number <- function(name) reactable::colDef(name = name, cell = number_text, align = "right", class = "kb-tabular")
+      number <- function(name) {
+        reactable::colDef(
+          name = name,
+          cell = number_text,
+          align = "right",
+          class = "kb-tabular"
+        )
+      }
       app_table(
         rows,
         pagination = FALSE,
         columns = list(
-          term = reactable::colDef(name = "Parameter", style = list(fontFamily = "var(--bs-font-monospace)")),
+          term = reactable::colDef(
+            name = "Parameter",
+            style = list(fontFamily = "var(--bs-font-monospace)")
+          ),
           estimate = number("Estimate"),
           lower = number("Lower"),
           upper = number("Upper")
@@ -319,16 +525,29 @@ mod_model_server <- function(id, store) {
 
     pending <- reactive(is_pending_status(status()))
     # Prior entries differ by species, so inputs are wired for every entry either species has.
-    prior_names <- unique(unlist(lapply(names(species_info), function(sp) default_priors(cid, sp)$name)))
+    prior_names <- unique(unlist(lapply(names(species_info), function(sp) {
+      default_priors(cid, sp)$name
+    })))
     number_input <- function(input_id, label, value, step = "any") {
       div(
         class = "flex-fill",
-        numericInput(ns(input_id), span(class = "small text-body-secondary fw-normal", label), value, step = step, width = "100%") |>
+        numericInput(
+          ns(input_id),
+          span(class = "small text-body-secondary fw-normal", label),
+          value,
+          step = step,
+          width = "100%"
+        ) |>
           tagAppendAttributes(class = "mb-0")
       )
     }
-    error_text <- function(errors, name) if (name %in% names(errors)) errors[[name]] else ""
-    field_error <- function(output_id) textOutput(ns(output_id)) |> tagAppendAttributes(class = "small text-danger-emphasis")
+    error_text <- function(errors, name) {
+      if (name %in% names(errors)) errors[[name]] else ""
+    }
+    field_error <- function(output_id) {
+      textOutput(ns(output_id)) |>
+        tagAppendAttributes(class = "small text-danger-emphasis")
+    }
 
     output$priors <- renderUI({
       store$species()
@@ -352,14 +571,29 @@ mod_model_server <- function(id, store) {
                 # The parameter, as the diagnostics and warnings name it, with its prior.
                 div(
                   class = "d-flex flex-wrap align-items-center justify-content-between gap-2",
-                  tags$code(textOutput(ns(paste0("label_", p$name)), inline = TRUE)),
-                  if (p$name %in% influential) warning_badge("Influencing the estimate")
+                  tags$code(textOutput(
+                    ns(paste0("label_", p$name)),
+                    inline = TRUE
+                  )),
+                  if (p$name %in% influential) {
+                    warning_badge("Influencing the estimate")
+                  }
                 ),
                 div(class = "small text-body-secondary mb-1", p$label),
                 div(
                   class = "d-flex gap-2",
-                  number_input(paste0(p$name, "_a"), prior_inputs[[p$family]][1], p$a),
-                  if (p$family != "exponential") number_input(paste0(p$name, "_b"), prior_inputs[[p$family]][2], p$b)
+                  number_input(
+                    paste0(p$name, "_a"),
+                    prior_inputs[[p$family]][1],
+                    p$a
+                  ),
+                  if (p$family != "exponential") {
+                    number_input(
+                      paste0(p$name, "_b"),
+                      prior_inputs[[p$family]][2],
+                      p$b
+                    )
+                  }
                 ),
                 field_error(paste0("error_", p$name))
               )
@@ -376,17 +610,36 @@ mod_model_server <- function(id, store) {
         row <- current[current$name == name, ]
         paste(row$name, "~", format_prior(row))
       })
-      output[[paste0("error_", name)]] <- renderText(error_text(errors()$priors, name))
-      observeEvent(input[[paste0(name, "_a")]], store$update_prior(cid, name, "a", input[[paste0(name, "_a")]]))
-      observeEvent(input[[paste0(name, "_b")]], store$update_prior(cid, name, "b", input[[paste0(name, "_b")]]))
+      output[[paste0("error_", name)]] <- renderText(error_text(
+        errors()$priors,
+        name
+      ))
+      observeEvent(
+        input[[paste0(name, "_a")]],
+        store$update_prior(cid, name, "a", input[[paste0(name, "_a")]])
+      )
+      observeEvent(
+        input[[paste0(name, "_b")]],
+        store$update_prior(cid, name, "b", input[[paste0(name, "_b")]])
+      )
     })
 
     observeEvent(input$reset, {
       store$reset_priors(cid)
       priors <- store$priors()[[cid]]
       for (i in seq_len(nrow(priors))) {
-        updateNumericInput(session, paste0(priors$name[i], "_a"), value = priors$a[i])
-        if (priors$family[i] != "exponential") updateNumericInput(session, paste0(priors$name[i], "_b"), value = priors$b[i])
+        updateNumericInput(
+          session,
+          paste0(priors$name[i], "_a"),
+          value = priors$a[i]
+        )
+        if (priors$family[i] != "exponential") {
+          updateNumericInput(
+            session,
+            paste0(priors$name[i], "_b"),
+            value = priors$b[i]
+          )
+        }
       }
     })
 
@@ -402,11 +655,17 @@ mod_model_server <- function(id, store) {
       tags$fieldset(
         disabled = if (pending()) NA,
         div(
-          class = "d-flex flex-wrap gap-3", style = "max-width: 48rem",
+          class = "d-flex flex-wrap gap-3",
+          style = "max-width: 48rem",
           lapply(names(sampler_labels), function(field) {
             div(
               class = "flex-fill",
-              number_input(paste0("sampler_", field), sampler_labels[[field]], current[[field]], sampler_steps[[field]]),
+              number_input(
+                paste0("sampler_", field),
+                sampler_labels[[field]],
+                current[[field]],
+                sampler_steps[[field]]
+              ),
               field_error(paste0("sampler_error_", field))
             )
           })
@@ -415,26 +674,46 @@ mod_model_server <- function(id, store) {
     })
 
     lapply(names(sampler_labels), function(field) {
-      output[[paste0("sampler_error_", field)]] <- renderText(error_text(errors()$sampler, field))
-      observeEvent(input[[paste0("sampler_", field)]], store$update_sampler(cid, field, input[[paste0("sampler_", field)]]))
+      output[[paste0("sampler_error_", field)]] <- renderText(error_text(
+        errors()$sampler,
+        field
+      ))
+      observeEvent(
+        input[[paste0("sampler_", field)]],
+        store$update_sampler(cid, field, input[[paste0("sampler_", field)]])
+      )
     })
 
     # Diagnostics -----------------------------------------------------------------
 
     output$convergence <- reactable::renderReactable({
-      rows <- summary(fitted_fit())$coefficients[c("term", "rhat", "ess_bulk", "ess_tail", "converged")]
+      rows <- summary(fitted_fit())$coefficients[c(
+        "term",
+        "rhat",
+        "ess_bulk",
+        "ess_tail",
+        "converged"
+      )]
       app_table(
         rows,
         pagination = FALSE,
-        row_style = function(index) if (!rows$converged[index]) app_row_colour$warning,
+        row_style = function(index) {
+          if (!rows$converged[index]) app_row_colour$warning
+        },
         columns = list(
-          term = reactable::colDef(name = "Parameter", style = list(fontFamily = "var(--bs-font-monospace)")),
+          term = reactable::colDef(
+            name = "Parameter",
+            style = list(fontFamily = "var(--bs-font-monospace)")
+          ),
           rhat = reactable::colDef(name = "R-hat", class = "kb-tabular"),
           ess_bulk = reactable::colDef(name = "Bulk ESS", class = "kb-tabular"),
           ess_tail = reactable::colDef(name = "Tail ESS", class = "kb-tabular"),
           converged = reactable::colDef(
-            name = "Converged", minWidth = 110,
-            cell = function(value) if (value) "Yes" else warning_badge("No", NULL)
+            name = "Converged",
+            minWidth = 110,
+            cell = function(value) {
+              if (value) "Yes" else warning_badge("No", NULL)
+            }
           )
         )
       )
@@ -443,19 +722,33 @@ mod_model_server <- function(id, store) {
     output$convergence_overall <- renderUI(convergence_checks(glance(fitted_fit())))
 
     output$trace <- render_figure(
-      function() kb_plot_trace(fitted_fit()), "trace",
-      height = function() figure_px(70 + 150 * ceiling(nrow(tidy(fitted_fit())) / 2)),
-      alt = sprintf("Trace plots of the %s model parameters by chain", lower_label(cid))
+      function() kb_plot_trace(fitted_fit()),
+      "trace",
+      height = function() {
+        figure_px(70 + 150 * ceiling(nrow(tidy(fitted_fit())) / 2))
+      },
+      alt = sprintf(
+        "Trace plots of the %s model parameters by chain",
+        lower_label(cid)
+      )
     )
     output$ppc_dens <- render_figure(
-      function() pp_check(fitted_fit(), type = "response"), "ppc_dens",
+      function() pp_check(fitted_fit(), type = "response"),
+      "ppc_dens",
       aspect = 4 / 8,
-      alt = sprintf("Density of the observed data over densities of simulated data for the %s model", lower_label(cid))
+      alt = sprintf(
+        "Density of the observed data over densities of simulated data for the %s model",
+        lower_label(cid)
+      )
     )
     output$ppc_resid <- render_figure(
-      function() pp_check(fitted_fit(), type = "residual"), "ppc_resid",
+      function() pp_check(fitted_fit(), type = "residual"),
+      "ppc_resid",
       aspect = 4 / 8,
-      alt = sprintf("Density of the observed deviance residuals over those of simulated data for the %s model", lower_label(cid))
+      alt = sprintf(
+        "Density of the observed deviance residuals over those of simulated data for the %s model",
+        lower_label(cid)
+      )
     )
 
     output$sensitivity_note <- renderUI(data_strength_notice(sensitivity()))
@@ -464,39 +757,112 @@ mod_model_server <- function(id, store) {
     # each linking to its panel; a warning from the fit, which has no panel, is
     # shown in full at the top of the page.
     output$verdict <- renderUI({
-      line <- function(ok, text, target = NULL, tone = if (ok) "ok" else "warning") {
-        icon <- switch(tone, ok = lucide("check-circle-2", "text-success"), warning = lucide("alert-triangle", "text-warning"), info = lucide("info", "text-body-secondary"))
-        label <- if (is.null(target)) span(text) else tags$a(href = paste0("#", ns(target)), class = "link-body-emphasis", text)
+      line <- function(
+        ok,
+        text,
+        target = NULL,
+        tone = if (ok) "ok" else "warning"
+      ) {
+        icon <- switch(
+          tone,
+          ok = lucide("check-circle-2", "text-success"),
+          warning = lucide("alert-triangle", "text-warning"),
+          info = lucide("info", "text-body-secondary")
+        )
+        label <- if (is.null(target)) {
+          span(text)
+        } else {
+          tags$a(
+            href = paste0("#", ns(target)),
+            class = "link-body-emphasis",
+            text
+          )
+        }
         tags$li(class = "d-flex align-items-center gap-2", icon, label)
       }
       fit_warnings <- store$statuses()[[cid]]$fit_warnings
       fit_summary <- summary(fitted_fit())
-      unconverged <- fit_summary$coefficients$term[!fit_summary$coefficients$converged]
+      unconverged <- fit_summary$coefficients$term[
+        !fit_summary$coefficients$converged
+      ]
       divergent <- fit_convergence(fitted_fit())$divergence
       rows <- sensitivity()
       influencing <- sensitivity_flags(rows)$influencing
       weak_data <- sensitivity_flags(rows)$weak_data
       tags$ul(
         class = "list-unstyled d-flex flex-column gap-2 mb-0 small",
-        line(length(unconverged) == 0, if (length(unconverged) == 0) "All parameters converged" else sprintf("Not converged: %s", and_list(unconverged)), "diag_convergence"),
-        if (divergent) line(FALSE, sprintf("Divergent transitions: %s%% of draws", format(fit_summary$perc_divergent)), "diag_convergence"),
+        line(
+          length(unconverged) == 0,
+          if (length(unconverged) == 0) {
+            "All parameters converged"
+          } else {
+            sprintf("Not converged: %s", and_list(unconverged))
+          },
+          "diag_convergence"
+        ),
+        if (divergent) {
+          line(
+            FALSE,
+            sprintf(
+              "Divergent transitions: %s%% of draws",
+              format(fit_summary$perc_divergent)
+            ),
+            "diag_convergence"
+          )
+        },
         if (length(fit_warnings) > 0) {
           n <- length(fit_warnings)
-          line(FALSE, if (n == 1) "Warning from the fit: see the notice at the top of the page" else sprintf("%d warnings from the fit: see the notices at the top of the page", n))
+          line(
+            FALSE,
+            if (n == 1) {
+              "Warning from the fit: see the notice at the top of the page"
+            } else {
+              sprintf(
+                "%d warnings from the fit: see the notices at the top of the page",
+                n
+              )
+            }
+          )
         },
         if (length(influencing) > 0) {
-          line(TRUE, sprintf("Prior influencing the estimate: %s", and_list(influencing)), "diag_sensitivity", tone = "info")
+          line(
+            TRUE,
+            sprintf(
+              "Prior influencing the estimate: %s",
+              and_list(influencing)
+            ),
+            "diag_sensitivity",
+            tone = "info"
+          )
         } else if (length(weak_data) > 0) {
-          line(TRUE, sprintf("Not strongly informed by the data: %s", and_list(weak_data)), "diag_sensitivity", tone = "info")
+          line(
+            TRUE,
+            sprintf(
+              "Not strongly informed by the data: %s",
+              and_list(weak_data)
+            ),
+            "diag_sensitivity",
+            tone = "info"
+          )
         } else {
           line(TRUE, "No prior sensitivity", "diag_sensitivity")
         },
-        line(TRUE, "Posterior predictive check: check the figures", "diag_ppc", tone = "info")
+        line(
+          TRUE,
+          "Posterior predictive check: check the figures",
+          "diag_ppc",
+          tone = "info"
+        )
       )
     })
 
     output$sensitivity <- reactable::renderReactable({
-      rows <- sensitivity()[c("term", "weak_prior", "strong_data", "informative_prior")]
+      rows <- sensitivity()[c(
+        "term",
+        "weak_prior",
+        "strong_data",
+        "informative_prior"
+      )]
       # A prior informative by design is not flagged.
       flag <- function(value, index) {
         if (value) {
@@ -508,11 +874,16 @@ mod_model_server <- function(id, store) {
         rows,
         pagination = FALSE,
         columns = list(
-          term = reactable::colDef(name = "Parameter", style = list(fontFamily = "var(--bs-font-monospace)")),
+          term = reactable::colDef(
+            name = "Parameter",
+            style = list(fontFamily = "var(--bs-font-monospace)")
+          ),
           weak_prior = reactable::colDef(name = "Weak prior", cell = flag),
           strong_data = reactable::colDef(name = "Strong data", cell = flag),
           informative_prior = reactable::colDef(
-            name = "Note", minWidth = 160, show = any(rows$informative_prior),
+            name = "Note",
+            minWidth = 160,
+            show = any(rows$informative_prior),
             cell = function(value) if (value) "Informative by design"
           )
         )
@@ -523,13 +894,25 @@ mod_model_server <- function(id, store) {
 
 fit_pending_state <- function(kind, description) {
   if (kind %in% c("queued", "fitting")) {
-    return(empty_state("loader-2", "Fitting", "Results appear here when the fit finishes."))
+    return(empty_state(
+      "loader-2",
+      "Fitting",
+      "Results appear here when the fit finishes."
+    ))
   }
   if (kind == "failed") {
-    return(empty_state("x-circle", warning_help$failed$title, warning_help$failed$advice))
+    return(empty_state(
+      "x-circle",
+      warning_help$failed$title,
+      warning_help$failed$advice
+    ))
   }
   if (kind == "data-error") {
-    return(empty_state("x-circle", warning_help$data_check$title, warning_help$data_check$advice))
+    return(empty_state(
+      "x-circle",
+      warning_help$data_check$title,
+      warning_help$data_check$advice
+    ))
   }
   empty_state("play", "Not fitted yet", description)
 }
@@ -542,7 +925,8 @@ diagnostics_panel <- function(ns, data) {
   div(
     class = "d-flex flex-column gap-3",
     panel("Summary", uiOutput(ns("verdict"))),
-    convergence_panel(ns), sensitivity_panel(ns),
+    convergence_panel(ns),
+    sensitivity_panel(ns),
     ppc_panel(ns, data)
   )
 }
@@ -583,7 +967,10 @@ convergence_panel <- function(ns) {
     id = ns("diag_convergence"),
     uiOutput(ns("convergence_overall")),
     reactable::reactableOutput(ns("convergence")),
-    figure_plot(ns("trace"), "Draws for each chain by iteration. Well-mixed chains overlap.")
+    figure_plot(
+      ns("trace"),
+      "Draws for each chain by iteration. Well-mixed chains overlap."
+    )
   )
 }
 
@@ -595,12 +982,33 @@ convergence_checks <- function(row) {
   min_ess <- threshold("ess") * row$nchains
   ess_text <- function(value) format(round(value), big.mark = ",")
   checks <- list(
-    list("Largest R-hat", format(round(row$rhat, 3), nsmall = 3), isTRUE(row$rhat < threshold("rhat")), sprintf("below %s", threshold("rhat")), "rhat"),
-    list("Smallest bulk ESS", ess_text(row$ess_bulk), isTRUE(row$ess_bulk >= min_ess), sprintf("at least %s", ess_text(min_ess)), "ess"),
-    list("Smallest tail ESS", ess_text(row$ess_tail), isTRUE(row$ess_tail >= min_ess), sprintf("at least %s", ess_text(min_ess)), "ess"),
     list(
-      "Divergent transitions", sprintf("%s%%", format(row$perc_divergent)),
-      isTRUE(row$perc_divergent <= threshold("max_perc_divergent")), sprintf("at most %s%%", threshold("max_perc_divergent")), NULL
+      "Largest R-hat",
+      format(round(row$rhat, 3), nsmall = 3),
+      isTRUE(row$rhat < threshold("rhat")),
+      sprintf("below %s", threshold("rhat")),
+      "rhat"
+    ),
+    list(
+      "Smallest bulk ESS",
+      ess_text(row$ess_bulk),
+      isTRUE(row$ess_bulk >= min_ess),
+      sprintf("at least %s", ess_text(min_ess)),
+      "ess"
+    ),
+    list(
+      "Smallest tail ESS",
+      ess_text(row$ess_tail),
+      isTRUE(row$ess_tail >= min_ess),
+      sprintf("at least %s", ess_text(min_ess)),
+      "ess"
+    ),
+    list(
+      "Divergent transitions",
+      sprintf("%s%%", format(row$perc_divergent)),
+      isTRUE(row$perc_divergent <= threshold("max_perc_divergent")),
+      sprintf("at most %s%%", threshold("max_perc_divergent")),
+      NULL
     )
   )
   div(
@@ -609,11 +1017,28 @@ convergence_checks <- function(row) {
       ok <- check[[3]]
       div(
         class = "d-flex align-items-start gap-2",
-        span(class = "mt-1", lucide(if (ok) "check-circle-2" else "alert-triangle", if (ok) "text-success" else "text-warning")),
+        span(
+          class = "mt-1",
+          lucide(
+            if (ok) "check-circle-2" else "alert-triangle",
+            if (ok) "text-success" else "text-warning"
+          )
+        ),
         div(
-          div(class = "small text-body-secondary", if (is.null(check[[5]])) check[[1]] else with_help(check[[1]], check[[5]])),
+          div(
+            class = "small text-body-secondary",
+            if (is.null(check[[5]])) {
+              check[[1]]
+            } else {
+              with_help(check[[1]], check[[5]])
+            }
+          ),
           div(class = "fw-medium kb-tabular", check[[2]]),
-          div(class = "small text-body-secondary", span(class = "visually-hidden", if (ok) "Passes: " else "Fails: "), check[[4]])
+          div(
+            class = "small text-body-secondary",
+            span(class = "visually-hidden", if (ok) "Passes: " else "Fails: "),
+            check[[4]]
+          )
         )
       )
     })
@@ -625,6 +1050,9 @@ description_panel <- function(fit) {
   lines <- withr::with_output_sink(nullfile(), kb_model_describe(fit))
   panel(
     "Likelihood, random effects and priors",
-    tags$pre(class = "bg-body-tertiary rounded-3 p-3 small mb-0", paste(lines, collapse = "\n"))
+    tags$pre(
+      class = "bg-body-tertiary rounded-3 p-3 small mb-0",
+      paste(lines, collapse = "\n")
+    )
   )
 }

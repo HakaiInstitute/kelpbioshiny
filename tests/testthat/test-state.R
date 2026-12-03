@@ -23,7 +23,10 @@ test_that("Fit all fits each model with its sheet data and sampler settings", {
     store$fit_all()
     finish_fits(session, runner)
 
-    expect_identical(fitted_models(log), c("weight", "size", "wetdry", "carbon", "nitrogen", "cover"))
+    expect_identical(
+      fitted_models(log),
+      c("weight", "size", "wetdry", "carbon", "nitrogen", "cover")
+    )
     size <- log$calls[[2]]$args
     expect_identical(size$data, store$sheets()$size$rows)
     expect_identical(size$nthin, 2)
@@ -57,7 +60,10 @@ test_that("nthin above 30 is an invalid setting", {
     store$update_sampler("size", "nthin", 30)
     expect_length(store$setting_errors()$size$sampler, 0)
     store$update_sampler("size", "nthin", 31)
-    expect_match(store$setting_errors()$size$sampler[["nthin"]], "between 1 and 30")
+    expect_match(
+      store$setting_errors()$size$sampler[["nthin"]],
+      "between 1 and 30"
+    )
   })
 })
 
@@ -70,8 +76,13 @@ test_that("a Macrocystis run is a census: it fits every model but size and gives
     finish_fits(session, runner)
 
     expect_true(store$census())
-    expect_identical(fitted_models(log), c("weight", "wetdry", "carbon", "nitrogen", "cover"))
-    expect_true(all(vapply(store$statuses()[fitted_models(log)], `[[`, "", "kind") == "ready"))
+    expect_identical(
+      fitted_models(log),
+      c("weight", "wetdry", "carbon", "nitrogen", "cover")
+    )
+    expect_true(all(
+      vapply(store$statuses()[fitted_models(log)], `[[`, "", "kind") == "ready"
+    ))
     expect_gt(nrow(store$survey_biomass("wet", FALSE, c("site", "year"))), 0)
     expect_gt(nrow(store$canopy_biomass("wet", "year")), 0)
   })
@@ -99,17 +110,26 @@ test_that("an idle session ends, unless a fit is running or an input changes", {
 
 test_that("a combined source names the site-years your data share with the reference data", {
   reference <- kelpbiodata::data_weight_hakai_nereo
-  rows <- data.frame(site = c(as.character(reference$site[1]), "new_site"), year = c(as.character(reference$year[1]), "2024"))
+  rows <- data.frame(
+    site = c(as.character(reference$site[1]), "new_site"),
+    year = c(as.character(reference$year[1]), "2024")
+  )
 
   shared <- reference_overlap("weight", "nereo", rows, "combined_hakai")
   expect_identical(shared, paste(reference$site[1], reference$year[1]))
-  expect_identical(reference_overlap("weight", "nereo", rows, "user"), character())
+  expect_identical(
+    reference_overlap("weight", "nereo", rows, "user"),
+    character()
+  )
 })
 
 test_that("a kelpbio warning from a biomass estimate is kept with the estimate", {
   canopy <- kelpbio::data_survey_canopy_sim_nereo
   canopy$canopy_tide_height_m[1:3] <- 2.5
 
-  rows <- with_kb_warnings(kb_predict_biomass_canopy(kelpbio::fit_cover_calibration_sim_nereo, canopy))
+  rows <- with_kb_warnings(kb_predict_biomass_canopy(
+    kelpbio::fit_cover_calibration_sim_nereo,
+    canopy
+  ))
   expect_match(attr(rows, "kb_warnings"), "canopy_tide_height_m above 2 m")
 })

@@ -25,7 +25,10 @@ app_server <- function(input, output, session) {
       "todo"
     } else if (length(sheet_errors(store$sheets(), store$sources())) > 0) {
       "error"
-    } else if (length(sheet_warnings(store$sheets(), store$sources())) > 0 || length(store$mismatches()) > 0) {
+    } else if (
+      length(sheet_warnings(store$sheets(), store$sources())) > 0 ||
+        length(store$mismatches()) > 0
+    ) {
       "warning"
     } else {
       "done"
@@ -34,14 +37,25 @@ app_server <- function(input, output, session) {
   output$mark_models <- reactive({
     if (!is.null(store$fitting())) {
       "busy"
-    } else if (store$has_data() && all(vapply(store$statuses(), is_ready_status, logical(1)))) {
-      if (any(vapply(store$statuses(), has_warning, logical(1)))) "warning" else "done"
+    } else if (
+      store$has_data() &&
+        all(vapply(store$statuses(), is_ready_status, logical(1)))
+    ) {
+      if (any(vapply(store$statuses(), has_warning, logical(1)))) {
+        "warning"
+      } else {
+        "done"
+      }
     } else {
       "todo"
     }
   })
-  output$mark_export <- reactive(if (store$exported() && store$any_estimate()) "done" else "todo")
-  for (step in c("data", "models", "export")) outputOptions(output, paste0("mark_", step), suspendWhenHidden = FALSE)
+  output$mark_export <- reactive(
+    if (store$exported() && store$any_estimate()) "done" else "todo"
+  )
+  for (step in c("data", "models", "export")) {
+    outputOptions(output, paste0("mark_", step), suspendWhenHidden = FALSE)
+  }
 
   output$fitting_active <- reactive(!is.null(store$fitting()))
   outputOptions(output, "fitting_active", suspendWhenHidden = FALSE)
@@ -59,7 +73,9 @@ app_server <- function(input, output, session) {
   observeEvent(input$activity, store$go_to("models"))
   # Set by a Copy button (copy_button()) once the text is on the clipboard.
   observeEvent(input$copied, {
-    if (input$copied == "script") store$exported(TRUE)
+    if (input$copied == "script") {
+      store$exported(TRUE)
+    }
     store$notify(copied_messages[[input$copied]])
   })
 }
@@ -93,7 +109,9 @@ watch_idle <- function(input, session, busy) {
         div(
           role = "status",
           div(class = "fw-semibold", "Session ending soon"),
-          div("This session ends in 5 minutes unless the app is used, and its data and fits are not kept.")
+          div(
+            "This session ends in 5 minutes unless the app is used, and its data and fits are not kept."
+          )
         ),
         duration = NULL,
         id = "kb-idle",

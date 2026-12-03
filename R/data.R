@@ -1108,7 +1108,9 @@ fit_draws <- list(chains = 4L, niters = 1000L)
 # the sampler's target acceptance rate (`adapt_delta`, passed in `control`),
 # at kelpbio's defaults, and the random seed, drawn once per session
 # (new_seed()) so a fit can be reproduced.
-default_sampler <- function(seed = new_seed()) list(nthin = 1, adapt_delta = 0.95, seed = seed)
+default_sampler <- function(seed = new_seed()) {
+  list(nthin = 1, adapt_delta = 0.95, seed = seed)
+}
 
 new_seed <- function() sample.int(seed_max, 1L)
 
@@ -1129,10 +1131,18 @@ sampler_errors <- function(sampler) {
         x_name <- paste0("`", name, "`")
         if (name == "nthin") {
           chk::chk_whole_number(sampler[[name]], x_name = x_name)
-          chk::chk_range(sampler[[name]], range = c(1, nthin_max), x_name = x_name)
+          chk::chk_range(
+            sampler[[name]],
+            range = c(1, nthin_max),
+            x_name = x_name
+          )
         } else if (name == "seed") {
           chk::chk_whole_number(sampler[[name]], x_name = x_name)
-          chk::chk_range(sampler[[name]], range = c(1, seed_max), x_name = x_name)
+          chk::chk_range(
+            sampler[[name]],
+            range = c(1, seed_max),
+            x_name = x_name
+          )
         } else {
           chk::chk_number(sampler[[name]], x_name = x_name)
           chk::chk_range(
@@ -1381,8 +1391,15 @@ survey_sums <- list(
 # one row per map is offered only when some site-year has several (`repeated`).
 canopy_sums <- function(groups = character(), repeated = FALSE) {
   c(
-    list(site_year = list(label = "Total by site and year", pool_by = c("site", "year"))),
-    if (repeated) list(map = list(label = "Total by canopy map", pool_by = NULL)),
+    list(
+      site_year = list(
+        label = "Total by site and year",
+        pool_by = c("site", "year")
+      )
+    ),
+    if (repeated) {
+      list(map = list(label = "Total by canopy map", pool_by = NULL))
+    },
     list(year = list(label = "Total by year", pool_by = "year")),
     stats::setNames(
       lapply(groups, function(g) {

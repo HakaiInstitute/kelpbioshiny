@@ -10,14 +10,23 @@ page_header <- function(title, description = NULL, action = NULL) {
     div(
       class = "kb-page-header-text",
       h1(class = "kb-page-title", title),
-      if (!is.null(description)) div(class = "kb-lead text-body-secondary", description)
+      if (!is.null(description)) {
+        div(class = "kb-lead text-body-secondary", description)
+      }
     ),
     if (!is.null(action)) div(class = "flex-shrink-0", action)
   )
 }
 
 # A card with a shadcn-style heading (title, muted description, optional action).
-panel <- function(title, ..., description = NULL, action = NULL, class = NULL, id = NULL) {
+panel <- function(
+  title,
+  ...,
+  description = NULL,
+  action = NULL,
+  class = NULL,
+  id = NULL
+) {
   card(
     id = id,
     class = class,
@@ -27,7 +36,9 @@ panel <- function(title, ..., description = NULL, action = NULL, class = NULL, i
         class = "d-flex align-items-start justify-content-between gap-3",
         div(
           h2(class = "kb-card-title mb-0", title),
-          if (!is.null(description)) div(class = "small text-body-secondary mt-1", description)
+          if (!is.null(description)) {
+            div(class = "small text-body-secondary mt-1", description)
+          }
         ),
         if (!is.null(action)) div(class = "flex-shrink-0", action)
       ),
@@ -39,17 +50,38 @@ panel <- function(title, ..., description = NULL, action = NULL, class = NULL, i
 # A step's numbered circle, as in the navbar: its number until the step is done,
 # then a check mark (or a warning, error or busy icon). Screen readers get the state as
 # hidden text; the number is hidden from them, as the step order is the tab order.
-step_marker <- function(number, state = c("todo", "done", "warning", "error", "busy"), class = NULL) {
+step_marker <- function(
+  number,
+  state = c("todo", "done", "warning", "error", "busy"),
+  class = NULL
+) {
   state <- match.arg(state)
   add <- function(x) paste(c("kb-step-marker", x, class), collapse = " ")
   hidden <- function(text) span(class = "visually-hidden", text)
-  switch(state,
+  switch(
+    state,
     # A filled disc with a tick, as in a stepper: the accent on the page, gold
     # in the navbar (.kb-step-title).
-    done = span(class = add("kb-step-done"), lucide("check"), hidden("complete")),
-    warning = span(class = add("bg-warning text-white"), lucide("alert-triangle"), hidden("complete with warnings")),
-    error = span(class = add("bg-danger text-white"), lucide("x"), hidden("has errors")),
-    busy = span(class = add("bg-primary-subtle text-primary-emphasis"), lucide("loader-2", "kb-spin"), hidden("fitting")),
+    done = span(
+      class = add("kb-step-done"),
+      lucide("check"),
+      hidden("complete")
+    ),
+    warning = span(
+      class = add("bg-warning text-white"),
+      lucide("alert-triangle"),
+      hidden("complete with warnings")
+    ),
+    error = span(
+      class = add("bg-danger text-white"),
+      lucide("x"),
+      hidden("has errors")
+    ),
+    busy = span(
+      class = add("bg-primary-subtle text-primary-emphasis"),
+      lucide("loader-2", "kb-spin"),
+      hidden("fitting")
+    ),
     todo = span(class = add("kb-step-todo"), `aria-hidden` = "true", number)
   )
 }
@@ -64,7 +96,13 @@ step_item <- function(value, ..., small = TRUE) {
       class = "flex-grow-1 d-flex flex-column gap-2",
       div(
         div(class = "fw-medium", steps[[value]]),
-        div(class = paste(c("text-body-secondary", if (small) "small"), collapse = " "), step_description(value))
+        div(
+          class = paste(
+            c("text-body-secondary", if (small) "small"),
+            collapse = " "
+          ),
+          step_description(value)
+        )
       ),
       ...
     )
@@ -77,30 +115,56 @@ step_item <- function(value, ..., small = TRUE) {
 step_layout <- function(aside, main, aside_first = FALSE) {
   div(
     class = "row g-4",
-    div(class = paste("col-lg-3", if (!aside_first) "order-last order-lg-first"), div(class = "kb-aside", aside)),
+    div(
+      class = paste("col-lg-3", if (!aside_first) "order-last order-lg-first"),
+      div(class = "kb-aside", aside)
+    ),
     div(class = "col-lg-9", main)
   )
 }
 
 # `id` names the title, so a radio group below can be labelled by it.
 sidebar_section <- function(title, ..., id = NULL) {
-  div(class = "d-flex flex-column gap-2 mb-4", div(id = id, class = "kb-eyebrow text-body-secondary", title), ...)
+  div(
+    class = "d-flex flex-column gap-2 mb-4",
+    div(id = id, class = "kb-eyebrow text-body-secondary", title),
+    ...
+  )
 }
 
-notice <- function(icon, title, ..., tone = c("info", "warning", "muted"), action = NULL) {
+notice <- function(
+  icon,
+  title,
+  ...,
+  tone = c("info", "warning", "muted"),
+  action = NULL
+) {
   tone <- match.arg(tone)
-  box <- switch(tone,
+  box <- switch(
+    tone,
     info = "bg-info-subtle border-info-subtle",
     warning = "bg-warning-subtle border-warning-subtle",
     muted = "bg-body-tertiary"
   )
-  icon_class <- switch(tone, info = "text-info", warning = "text-warning", muted = "text-body-secondary")
+  icon_class <- switch(
+    tone,
+    info = "text-info",
+    warning = "text-warning",
+    muted = "text-body-secondary"
+  )
   body <- Filter(Negate(is.null), list(...))
   # With a body, the icon sits beside the title; without, it is centred on the line.
   one_line <- length(body) == 0
   div(
-    class = paste("d-flex gap-3 rounded-3 border p-3 small", if (one_line) "align-items-center" else "align-items-start", box),
-    span(class = if (one_line) "d-inline-flex" else "mt-1", lucide(icon, icon_class)),
+    class = paste(
+      "d-flex gap-3 rounded-3 border p-3 small",
+      if (one_line) "align-items-center" else "align-items-start",
+      box
+    ),
+    span(
+      class = if (one_line) "d-inline-flex" else "mt-1",
+      lucide(icon, icon_class)
+    ),
     div(
       class = "flex-grow-1 d-flex flex-column gap-1",
       div(class = "fw-medium", title),
@@ -113,7 +177,10 @@ notice <- function(icon, title, ..., tone = c("info", "warning", "muted"), actio
 empty_state <- function(icon, title, description, ...) {
   card(card_body(
     class = "d-flex flex-column align-items-center text-center gap-2 py-5",
-    div(class = "kb-empty-icon bg-primary-subtle text-primary-emphasis", lucide(icon)),
+    div(
+      class = "kb-empty-icon bg-primary-subtle text-primary-emphasis",
+      lucide(icon)
+    ),
     div(class = "fw-medium mt-1", title),
     div(class = "text-body-secondary", style = "max-width: 32rem", description),
     ...
@@ -122,12 +189,22 @@ empty_state <- function(icon, title, description, ...) {
 
 # icon is a Lucide icon name, or an icon already drawn with lucide().
 badge <- function(text, class, icon = NULL) {
-  if (is.character(icon) && !inherits(icon, "html")) icon <- lucide(icon)
-  span(class = paste("badge d-inline-flex align-items-center gap-1", class), icon, text)
+  if (is.character(icon) && !inherits(icon, "html")) {
+    icon <- lucide(icon)
+  }
+  span(
+    class = paste("badge d-inline-flex align-items-center gap-1", class),
+    icon,
+    text
+  )
 }
 
-success_badge <- function(text, icon = "check-circle-2") badge(text, "bg-success-subtle text-success-emphasis", icon)
-warning_badge <- function(text, icon = "alert-triangle") badge(text, "bg-warning-subtle text-warning-emphasis", icon)
+success_badge <- function(text, icon = "check-circle-2") {
+  badge(text, "bg-success-subtle text-success-emphasis", icon)
+}
+warning_badge <- function(text, icon = "alert-triangle") {
+  badge(text, "bg-warning-subtle text-warning-emphasis", icon)
+}
 
 # Buttons: "btn-primary" is the default variant (the next step of the run, one
 # per screen), "kb-btn-soft" the soft variant (a step still to do, such as a
@@ -137,16 +214,37 @@ warning_badge <- function(text, icon = "alert-triangle") badge(text, "bg-warning
 # btn-light, which keeps Shiny's btn-default styles off the button.
 # With `download = TRUE`, a link styled as the button that downloads the file
 # of the downloadHandler() output `id`.
-button <- function(id, label, icon = NULL, variant = c("primary", "soft", "outline", "ghost"), size = NULL, download = FALSE, ...) {
+button <- function(
+  id,
+  label,
+  icon = NULL,
+  variant = c("primary", "soft", "outline", "ghost"),
+  size = NULL,
+  download = FALSE,
+  ...
+) {
   variant <- match.arg(variant)
   class <- c(
-    switch(variant, primary = "btn-primary", soft = "btn-light kb-btn-soft", outline = "btn-light border", ghost = "btn-light"),
+    switch(
+      variant,
+      primary = "btn-primary",
+      soft = "btn-light kb-btn-soft",
+      outline = "btn-light border",
+      ghost = "btn-light"
+    ),
     if (!is.null(size)) paste0("btn-", size)
   )
-  if (is.character(icon) && !inherits(icon, "html")) icon <- lucide(icon)
+  if (is.character(icon) && !inherits(icon, "html")) {
+    icon <- lucide(icon)
+  }
   label <- span(class = "d-inline-flex align-items-center gap-2", icon, label)
   if (download) {
-    return(downloadLink(id, label, class = paste(c("btn btn-default", class), collapse = " "), ...))
+    return(downloadLink(
+      id,
+      label,
+      class = paste(c("btn btn-default", class), collapse = " "),
+      ...
+    ))
   }
   actionButton(id, label, class = paste(class, collapse = " "), ...)
 }
@@ -158,16 +256,34 @@ button <- function(id, label, icon = NULL, variant = c("primary", "soft", "outli
 file_button <- function(id, label, accept, multiple = FALSE) {
   tags$label(
     class = "btn btn-light border mb-0 flex-shrink-0 kb-file-button",
-    span(class = "d-inline-flex align-items-center gap-2", lucide("upload"), label),
-    tags$input(id = id, name = id, type = "file", accept = paste(accept, collapse = ","), multiple = if (multiple) NA, class = "visually-hidden")
+    span(
+      class = "d-inline-flex align-items-center gap-2",
+      lucide("upload"),
+      label
+    ),
+    tags$input(
+      id = id,
+      name = id,
+      type = "file",
+      accept = paste(accept, collapse = ","),
+      multiple = if (multiple) NA,
+      class = "visually-hidden"
+    )
   )
 }
 
 # A folio: folder tabs (a navset_tab()) on a grey strip, the open one joined
 # to a white sheet (folio_sheet()) framed by the strip's grey. The sheets of
 # the Data step and of the Help tab's Data format.
-folio <- function(navset) div(class = "bg-body-tertiary border rounded-3 px-2 pt-2 pb-2", navset)
-folio_sheet <- function(...) div(class = "d-flex flex-column gap-3 p-3 bg-light border border-top-0 rounded-bottom", ...)
+folio <- function(navset) {
+  div(class = "bg-body-tertiary border rounded-3 px-2 pt-2 pb-2", navset)
+}
+folio_sheet <- function(...) {
+  div(
+    class = "d-flex flex-column gap-3 p-3 bg-light border border-top-0 rounded-bottom",
+    ...
+  )
+}
 
 # A status in words: the badges, the hidden text beside status icons and the
 # reasons biomass is locked all use it.
@@ -181,7 +297,8 @@ status_label <- function(status) {
   if (status$kind == "ready" && status$source == "census") {
     return("Census")
   }
-  switch(status$kind,
+  switch(
+    status$kind,
     "not-used" = "Not used",
     "no-data" = "Needs data",
     "data-error" = "Data error",
@@ -194,7 +311,13 @@ status_label <- function(status) {
 }
 
 # The status after a model's name, for screen readers, where only an icon shows it.
-status_hidden <- function(status) span(class = "visually-hidden", paste0(", ", tolower(status_label(status))), .noWS = "before")
+status_hidden <- function(status) {
+  span(
+    class = "visually-hidden",
+    paste0(", ", tolower(status_label(status))),
+    .noWS = "before"
+  )
+}
 
 status_icon <- function(status) {
   if (isTRUE(status$outdated)) {
@@ -203,7 +326,8 @@ status_icon <- function(status) {
   if (has_warning(status)) {
     return(lucide("alert-triangle", "text-warning"))
   }
-  switch(status$kind,
+  switch(
+    status$kind,
     "not-used" = lucide("minus-circle", "text-body-secondary"),
     "no-data" = lucide("x-circle", "text-danger"),
     "data-error" = lucide("x-circle", "text-danger"),
@@ -219,15 +343,25 @@ status_icon <- function(status) {
 # the fitting badge carries no percentage and does not re-render as it moves.
 status_badge <- function(status) {
   label <- status_label(status)
-  switch(status$kind,
-    "not-used" = badge(label, "bg-secondary-subtle text-secondary-emphasis", "minus-circle"),
+  switch(
+    status$kind,
+    "not-used" = badge(
+      label,
+      "bg-secondary-subtle text-secondary-emphasis",
+      "minus-circle"
+    ),
     "no-data" = badge(label, "text-bg-danger", "x-circle"),
     "data-error" = badge(label, "text-bg-danger", "x-circle"),
-    "not-fitted" = badge(label, "bg-secondary-subtle text-secondary-emphasis", "circle-dashed"),
+    "not-fitted" = badge(
+      label,
+      "bg-secondary-subtle text-secondary-emphasis",
+      "circle-dashed"
+    ),
     "queued" = badge(label, "border text-body", "clock"),
     "fitting" = span(
       class = "badge d-inline-flex align-items-center gap-1 border border-primary-subtle text-primary",
-      lucide("loader-2", "kb-spin"), label
+      lucide("loader-2", "kb-spin"),
+      label
     ),
     "ready" = if (isTRUE(status$outdated)) {
       warning_badge(label, "refresh-cw")
@@ -244,7 +378,12 @@ status_badge <- function(status) {
 # with any hidden status text after it, highlighted when active.
 subnav_link <- function(input_id, active, icon, label, hidden = NULL) {
   actionLink(
-    input_id, div(class = "d-flex align-items-center gap-2", icon, span(class = "flex-grow-1", label, hidden)),
+    input_id,
+    div(
+      class = "d-flex align-items-center gap-2",
+      icon,
+      span(class = "flex-grow-1", label, hidden)
+    ),
     class = paste("nav-link py-2 px-2", if (active) "active fw-medium")
   )
 }
@@ -254,21 +393,46 @@ subnav_link <- function(input_id, active, icon, label, hidden = NULL) {
 # data. Fit is disabled until the model can be fitted and while a setting is
 # invalid. `model`, when given, names the model for screen readers, where
 # several controls share a page.
-fit_control <- function(fit_id, cancel_id, status, invalid, fit_label = "Fit", variant = "primary", size = NULL, model = NULL) {
-  if (!fits_here(status$source) || status$kind %in% c("no-data", "data-error")) {
+fit_control <- function(
+  fit_id,
+  cancel_id,
+  status,
+  invalid,
+  fit_label = "Fit",
+  variant = "primary",
+  size = NULL,
+  model = NULL
+) {
+  if (
+    !fits_here(status$source) || status$kind %in% c("no-data", "data-error")
+  ) {
     return(NULL)
   }
-  aria <- function(label) if (!is.null(model)) sprintf("%s the %s model", label, lower_label(model))
+  aria <- function(label) {
+    if (!is.null(model)) sprintf("%s the %s model", label, lower_label(model))
+  }
   if (is_pending_status(status)) {
-    return(button(cancel_id, "Cancel", "x", "outline", size = size, `aria-label` = aria("Cancel fitting")))
+    return(button(
+      cancel_id,
+      "Cancel",
+      "x",
+      "outline",
+      size = size,
+      `aria-label` = aria("Cancel fitting")
+    ))
   }
   refit <- status$kind %in% c("ready", "failed")
   label <- if (refit) "Refit" else fit_label
   # A fit whose settings have changed is a step still to do.
   refit_variant <- if (isTRUE(status$outdated)) "soft" else "outline"
   button(
-    fit_id, label, "play", if (refit) refit_variant else variant,
-    size = size, disabled = !can_fit(status) || invalid, `aria-label` = aria(if (refit) "Refit" else "Fit")
+    fit_id,
+    label,
+    "play",
+    if (refit) refit_variant else variant,
+    size = size,
+    disabled = !can_fit(status) || invalid,
+    `aria-label` = aria(if (refit) "Refit" else "Fit")
   )
 }
 
@@ -285,19 +449,33 @@ block_reason <- function(status) tolower(status_label(status))
 # A fit's progress as "45%", padded to three digits with figure spaces (as wide
 # as a digit in tabular figures), so text around it does not shift as it grows.
 percent_text <- function(value) {
-  paste0(gsub(" ", "\u2007", formatC(floor(value), width = 3), fixed = TRUE), "%")
+  paste0(
+    gsub(" ", "\u2007", formatC(floor(value), width = 3), fixed = TRUE),
+    "%"
+  )
 }
 
 # The banner of a fit in progress, on the Models list and a model's page: an
 # icon and title, a detail on the right (the percentage, the fits queued) and
 # the bar. A queued fit shows a clock and no bar.
-fit_progress <- function(title, detail = NULL, bar = NULL, icon = lucide("loader-2", "kb-spin text-primary")) {
+fit_progress <- function(
+  title,
+  detail = NULL,
+  bar = NULL,
+  icon = lucide("loader-2", "kb-spin text-primary")
+) {
   div(
     class = "kb-progress d-flex flex-column gap-2 border rounded-3 p-3 mb-3 bg-primary-subtle border-primary-subtle",
     div(
       class = "d-flex flex-wrap align-items-center justify-content-between gap-2",
-      span(class = "d-inline-flex align-items-center gap-2 fw-medium", icon, title),
-      if (!is.null(detail)) span(class = "small text-body-secondary kb-tabular", detail)
+      span(
+        class = "d-inline-flex align-items-center gap-2 fw-medium",
+        icon,
+        title
+      ),
+      if (!is.null(detail)) {
+        span(class = "small text-body-secondary kb-tabular", detail)
+      }
     ),
     bar
   )
@@ -305,8 +483,13 @@ fit_progress <- function(title, detail = NULL, bar = NULL, icon = lucide("loader
 
 progress_bar <- function(value) {
   div(
-    class = "progress", style = "height: 0.5rem", role = "progressbar", `aria-label` = "Fitting progress",
-    `aria-valuenow` = floor(value), `aria-valuemin` = 0, `aria-valuemax` = 100,
+    class = "progress",
+    style = "height: 0.5rem",
+    role = "progressbar",
+    `aria-label` = "Fitting progress",
+    `aria-valuenow` = floor(value),
+    `aria-valuemin` = 0,
+    `aria-valuemax` = 100,
     div(class = "progress-bar", style = sprintf("width: %.1f%%", value))
   )
 }
@@ -314,12 +497,20 @@ progress_bar <- function(value) {
 # A figure and its table as two pills, so the table is one click away rather
 # than below the figure. The first pill opens first: the figure, or the table
 # where `table_first` (a sheet's data).
-plot_table_nav <- function(id, plot, table, selected = NULL, table_first = FALSE) {
+plot_table_nav <- function(
+  id,
+  plot,
+  table,
+  selected = NULL,
+  table_first = FALSE
+) {
   panels <- list(
     plot = nav_panel("Plot", value = "plot", div(class = "pt-3", plot)),
     table = nav_panel("Table", value = "table", div(class = "pt-3", table))
   )
-  if (table_first) panels <- rev(panels)
+  if (table_first) {
+    panels <- rev(panels)
+  }
   navset_pill(id = id, selected = selected, !!!unname(panels))
 }
 
@@ -332,15 +523,24 @@ view_switch <- function(id, selected = NULL) {
     option_id <- paste0(id, "_", value)
     tagList(
       tags$input(
-        type = "radio", class = "btn-check", name = id, id = option_id, value = value,
-        autocomplete = "off", checked = if (value == selected) NA
+        type = "radio",
+        class = "btn-check",
+        name = id,
+        id = option_id,
+        value = value,
+        autocomplete = "off",
+        checked = if (value == selected) NA
       ),
       tags$label(class = "btn btn-light border", `for` = option_id, label)
     )
   }
   div(
-    id = id, class = "shiny-input-radiogroup btn-group btn-group-sm", role = "radiogroup", `aria-label` = "View",
-    option("plot", "Plot"), option("table", "Table")
+    id = id,
+    class = "shiny-input-radiogroup btn-group btn-group-sm",
+    role = "radiogroup",
+    `aria-label` = "View",
+    option("plot", "Plot"),
+    option("table", "Table")
   )
 }
 
@@ -354,13 +554,23 @@ figure_px <- function(px) round(px * figure_res / 96)
 # (`aspect`, as render_figure()'s) or a height in pixels (`height`), and shows a
 # placeholder; without either it holds a set height. `overlay` sits over the
 # figure, as the arrows of panel_nav_ui() do.
-figure_plot <- function(output_id, caption = NULL, class = NULL, aspect = NULL, height = NULL, overlay = NULL) {
+figure_plot <- function(
+  output_id,
+  caption = NULL,
+  class = NULL,
+  aspect = NULL,
+  height = NULL,
+  overlay = NULL
+) {
   # Sized by its content box, so the border adds to the figure's size, as it
   # does once the figure is drawn.
   size <- if (!is.null(height)) {
     sprintf("box-sizing: content-box; min-height: %dpx;", round(height))
   } else if (!is.null(aspect)) {
-    sprintf("box-sizing: content-box; aspect-ratio: %s;", format(1 / aspect, digits = 4))
+    sprintf(
+      "box-sizing: content-box; aspect-ratio: %s;",
+      format(1 / aspect, digits = 4)
+    )
   }
   tags$figure(
     class = paste(c("d-flex flex-column gap-2 mb-0", class), collapse = " "),
@@ -368,28 +578,46 @@ figure_plot <- function(output_id, caption = NULL, class = NULL, aspect = NULL, 
     # figure will be. A figure being redrawn fades under its spinner, as only
     # it is out of date.
     as_fillable_container(div(
-      class = paste(c("kb-figure-frame position-relative rounded-3 border bg-white overflow-hidden", if (is.null(size)) "kb-figure-unsized"), collapse = " "),
+      class = paste(
+        c(
+          "kb-figure-frame position-relative rounded-3 border bg-white overflow-hidden",
+          if (is.null(size)) "kb-figure-unsized"
+        ),
+        collapse = " "
+      ),
       style = size,
       busyIndicatorOptions(fade_opacity = 0.3),
       div(
         class = "kb-figure-skeleton position-absolute top-0 start-0 w-100 h-100 p-3",
         `aria-hidden` = "true",
-        span(class = "kb-figure-placeholder placeholder d-block w-100 h-100 rounded-2 bg-secondary-subtle")
+        span(
+          class = "kb-figure-placeholder placeholder d-block w-100 h-100 rounded-2 bg-secondary-subtle"
+        )
       ),
       plotOutput(output_id, height = "auto"),
       overlay
     )),
-    if (!is.null(caption)) tags$figcaption(class = "small text-body-secondary", caption)
+    if (!is.null(caption)) {
+      tags$figcaption(class = "small text-body-secondary", caption)
+    }
   )
 }
 
 # Renders plot() in the app's figure theme (figure_theme()) at the figure's
 # width, with a height in pixels or as a share of the width (aspect); either
 # can be a function, to follow other inputs.
-render_figure <- function(plot, output_id, aspect = 0.5, height = NULL, alt = NA,
-                          session = getDefaultReactiveDomain()) {
+render_figure <- function(
+  plot,
+  output_id,
+  aspect = 0.5,
+  height = NULL,
+  alt = NA,
+  session = getDefaultReactiveDomain()
+) {
   value <- function(x) if (is.function(x)) x() else x
-  width <- function() session$clientData[[paste0("output_", session$ns(output_id), "_width")]]
+  width <- function() {
+    session$clientData[[paste0("output_", session$ns(output_id), "_width")]]
+  }
   renderPlot(
     {
       figure <- plot()
@@ -422,12 +650,17 @@ max_panels <- function() default_arg(kb_plot_predictions, "max_facets")
 panel_vars <- function(predictions) {
   group_vars <- attr(predictions, "kb_group_vars")
   predictor <- attr(predictions, "kb_predictor")
-  varies <- !is.null(predictor) && predictor %in% names(predictions) && length(unique(predictions[[predictor]])) > 1
+  varies <- !is.null(predictor) &&
+    predictor %in% names(predictions) &&
+    length(unique(predictions[[predictor]])) > 1
   if (varies) group_vars else utils::head(group_vars, -1)
 }
 
 panel_keys <- function(predictions, vars) {
-  do.call(paste, c(lapply(vars, function(var) as.character(predictions[[var]])), sep = ", "))
+  do.call(
+    paste,
+    c(lapply(vars, function(var) as.character(predictions[[var]])), sep = ", ")
+  )
 }
 
 # Each page's panels, named by its first and last; one page of NULL (every row)
@@ -438,9 +671,17 @@ panel_pages <- function(predictions, vars = panel_vars(predictions)) {
   }
   keys <- unique(panel_keys(predictions, vars))
   pages <- unname(split(keys, ceiling(seq_along(keys) / max_panels())))
-  names(pages) <- vapply(pages, function(page) {
-    if (length(page) == 1) page else sprintf("%s to %s", page[[1]], page[[length(page)]])
-  }, "")
+  names(pages) <- vapply(
+    pages,
+    function(page) {
+      if (length(page) == 1) {
+        page
+      } else {
+        sprintf("%s to %s", page[[1]], page[[length(page)]])
+      }
+    },
+    ""
+  )
   structure(pages, vars = vars)
 }
 
@@ -452,7 +693,9 @@ page_rows <- function(predictions, pages, page) {
 }
 
 # What the panels are named by: "Site", or "Region and year".
-panel_label <- function(pages) paste(vapply(attr(pages, "vars"), column_label, ""), collapse = " and ")
+panel_label <- function(pages) {
+  paste(vapply(attr(pages, "vars"), column_label, ""), collapse = " and ")
+}
 
 # Previous and next arrows at the sides of a figure, with the panels shown
 # between them at the foot, shown while the pointer is over the figure or an
@@ -461,9 +704,14 @@ panel_nav_ui <- function(id) uiOutput(id)
 
 panel_arrow <- function(id, icon, label, side) {
   actionButton(
-    id, lucide(icon),
-    class = sprintf("kb-panel-nav btn-light border rounded-circle shadow-sm p-2 position-absolute top-50 translate-middle-y %s", side),
-    `aria-label` = label, title = label
+    id,
+    lucide(icon),
+    class = sprintf(
+      "kb-panel-nav btn-light border rounded-circle shadow-sm p-2 position-absolute top-50 translate-middle-y %s",
+      side
+    ),
+    `aria-label` = label,
+    title = label
   )
 }
 
@@ -476,31 +724,49 @@ panel_arrow <- function(id, icon, label, side) {
 # pages it was chosen in rather than reset by an observer, and the arrows are
 # updated only while shown. Otherwise every change of source or data would
 # compute the estimates while their step is closed.
-panel_nav <- function(id, pages, input = getDefaultReactiveDomain()$input,
-                      output = getDefaultReactiveDomain()$output,
-                      session = getDefaultReactiveDomain()) {
+panel_nav <- function(
+  id,
+  pages,
+  input = getDefaultReactiveDomain()$input,
+  output = getDefaultReactiveDomain()$output,
+  session = getDefaultReactiveDomain()
+) {
   ns <- session$ns
   prev_id <- paste0(id, "_prev")
   next_id <- paste0(id, "_next")
   chosen <- reactiveVal(list(pages = NULL, index = 1L))
   index <- reactive({
     pages <- pages()
-    if (identical(chosen()$pages, pages)) min(chosen()$index, length(pages)) else 1L
+    if (identical(chosen()$pages, pages)) {
+      min(chosen()$index, length(pages))
+    } else {
+      1L
+    }
   })
   move <- function(step) {
     pages <- pages()
-    chosen(list(pages = pages, index = min(max(index() + step, 1L), length(pages))))
+    chosen(list(
+      pages = pages,
+      index = min(max(index() + step, 1L), length(pages))
+    ))
   }
   observeEvent(input[[prev_id]], move(-1L))
   observeEvent(input[[next_id]], move(1L))
-  hidden <- reactive(!isFALSE(session$clientData[[paste0("output_", ns(id), "_hidden")]]))
+  hidden <- reactive(
+    !isFALSE(session$clientData[[paste0("output_", ns(id), "_hidden")]])
+  )
   output[[id]] <- renderUI({
     pages <- pages()
     if (length(pages) < 2) {
       return(NULL)
     }
     tagList(
-      panel_arrow(ns(prev_id), "chevron-left", "Previous panels", "start-0 ms-2"),
+      panel_arrow(
+        ns(prev_id),
+        "chevron-left",
+        "Previous panels",
+        "start-0 ms-2"
+      ),
       panel_arrow(ns(next_id), "chevron-right", "Next panels", "end-0 me-2"),
       span(
         class = "kb-panel-nav badge rounded-pill text-bg-light border fw-normal position-absolute bottom-0 start-50 translate-middle-x mb-2",
@@ -519,7 +785,13 @@ panel_nav <- function(id, pages, input = getDefaultReactiveDomain()$input,
     if (first == last) {
       return(sprintf("%s %d of %d", panel_label(pages), first, total))
     }
-    sprintf("%s %d to %d of %d", if (length(vars) == 1) paste0(column_label(vars), "s") else "Panels", first, last, total)
+    sprintf(
+      "%s %d to %d of %d",
+      if (length(vars) == 1) paste0(column_label(vars), "s") else "Panels",
+      first,
+      last,
+      total
+    )
   })
   # Run after the arrows are drawn, as they are drawn again with new pages.
   observe({
@@ -541,7 +813,11 @@ status_list <- function(statuses, notes, ids = component_ids) {
       tags$li(
         class = "d-flex align-items-center gap-2",
         status_icon(statuses[[id]]),
-        span(class = "flex-grow-1", label_of(id), status_hidden(statuses[[id]])),
+        span(
+          class = "flex-grow-1",
+          label_of(id),
+          status_hidden(statuses[[id]])
+        ),
         span(class = "text-body-secondary", notes[[id]])
       )
     })
@@ -570,16 +846,26 @@ warning_help <- list(
     advice = "Check the data the warning names."
   ),
   prior = list(
-    title = "Prior sensitivity", note = TRUE,
+    title = "Prior sensitivity",
+    note = TRUE,
     advice = "If the flagged prior was not chosen on purpose, make it less informative on the Settings tab and refit."
   ),
   outdated = list(
     title = "Settings changed since the fit",
     advice = "The results and the R script use the settings the model was fitted with. Refit the model to use the new settings."
   ),
-  failed = list(title = "The fit failed", advice = "Refit the model to see its results."),
-  data_check = list(title = "The data check failed", advice = "Correct the sheet and upload it again."),
-  mismatch = list(title = "Site names differ across sheets", advice = mismatch_advice),
+  failed = list(
+    title = "The fit failed",
+    advice = "Refit the model to see its results."
+  ),
+  data_check = list(
+    title = "The data check failed",
+    advice = "Correct the sheet and upload it again."
+  ),
+  mismatch = list(
+    title = "Site names differ across sheets",
+    advice = mismatch_advice
+  ),
   overlap = list(
     title = "Site-years also in the reference data",
     advice = "If they are the same surveys, their plants are fitted twice and the estimates are too precise. Remove those site-years from your sheet and upload it again."
@@ -592,11 +878,17 @@ overlap_notice <- function(id, source, shared) {
   shown <- utils::head(shared, 5)
   more <- length(shared) - length(shown)
   notice(
-    "alert-triangle", sprintf("%s: %s", label_of(id), warning_help$overlap$title),
+    "alert-triangle",
+    sprintf("%s: %s", label_of(id), warning_help$overlap$title),
     sprintf(
       "The %s sheet and the %s data both hold %s.",
-      sheet_name(id), prefit_info[[prefit_reference(source)]]$name,
-      if (more > 0) and_list(c(shown, sprintf("%d more site-years", more))) else and_list(shown)
+      sheet_name(id),
+      prefit_info[[prefit_reference(source)]]$name,
+      if (more > 0) {
+        and_list(c(shown, sprintf("%d more site-years", more)))
+      } else {
+        and_list(shown)
+      }
     ),
     warning_help$overlap$advice,
     tone = "warning"
@@ -637,15 +929,32 @@ warnings_summary <- function(ns, statuses, ids = component_ids, own = FALSE) {
   if (length(warnings) == 0) {
     return(NULL)
   }
-  link <- function(id, label) actionLink(ns(paste0("open_", id)), label, class = "fw-normal")
+  link <- function(id, label) {
+    actionLink(ns(paste0("open_", id)), label, class = "fw-normal")
+  }
   title <- if (own) {
     id <- names(warnings)[[1]]
-    tagList(sentence_case(warnings_phrase(warnings[[id]])), span(class = "text-body-secondary", "\u00b7"), link(id, "View diagnostics"))
+    tagList(
+      sentence_case(warnings_phrase(warnings[[id]])),
+      span(class = "text-body-secondary", "\u00b7"),
+      link(id, "View diagnostics")
+    )
   } else {
     last <- names(warnings)[[length(warnings)]]
-    tagList("Warnings:", lapply(names(warnings), function(id) {
-      span(class = "fw-normal", link(id, paste(label_of(id), "model")), sprintf("(%s)%s", paste(warnings[[id]], collapse = ", "), if (id == last) "" else ";"))
-    }))
+    tagList(
+      "Warnings:",
+      lapply(names(warnings), function(id) {
+        span(
+          class = "fw-normal",
+          link(id, paste(label_of(id), "model")),
+          sprintf(
+            "(%s)%s",
+            paste(warnings[[id]], collapse = ", "),
+            if (id == last) "" else ";"
+          )
+        )
+      })
+    )
   }
   notice("alert-triangle", title, tone = "warning")
 }
@@ -653,7 +962,10 @@ warnings_summary <- function(ns, statuses, ids = component_ids, own = FALSE) {
 # Opens a model's diagnostics from a link of warnings_summary().
 observe_warning_links <- function(input, store) {
   lapply(component_ids, function(cid) {
-    observeEvent(input[[paste0("open_", cid)]], store$open_tab(cid, "diagnostics"))
+    observeEvent(
+      input[[paste0("open_", cid)]],
+      store$open_tab(cid, "diagnostics")
+    )
   })
 }
 
@@ -665,11 +977,26 @@ observe_warning_links <- function(input, store) {
 prior_advice <- function(prior, parameter = NULL) {
   its <- if (is.null(parameter)) "its" else "the"
   action <- if (inherits(prior, "kb_prior_exponential")) {
-    sprintf("reduce %s rate (for example from %s to %s)", its, as.character(prior$rate), as.character(prior$rate / 2))
+    sprintf(
+      "reduce %s rate (for example from %s to %s)",
+      its,
+      as.character(prior$rate),
+      as.character(prior$rate / 2)
+    )
   } else if (inherits(prior, "kb_prior_normal")) {
-    sprintf("increase %s SD (for example from %s to %s)", its, as.character(prior$sd), as.character(prior$sd * 2))
+    sprintf(
+      "increase %s SD (for example from %s to %s)",
+      its,
+      as.character(prior$sd),
+      as.character(prior$sd * 2)
+    )
   } else if (inherits(prior, "kb_prior_lognormal")) {
-    sprintf("increase %s log-scale SD (for example from %s to %s)", its, as.character(prior$sdlog), as.character(prior$sdlog * 2))
+    sprintf(
+      "increase %s log-scale SD (for example from %s to %s)",
+      its,
+      as.character(prior$sdlog),
+      as.character(prior$sdlog * 2)
+    )
   } else {
     "use a wider prior"
   }
@@ -681,8 +1008,11 @@ prior_advice <- function(prior, parameter = NULL) {
 prior_influence <- function(flagged) {
   many <- nrow(flagged) > 1
   sprintf(
-    "The %s for %s %s influencing the %s.", if (many) "priors" else "prior", and_list(flagged$term),
-    if (many) "are" else "is", if (many) "estimates" else "estimate"
+    "The %s for %s %s influencing the %s.",
+    if (many) "priors" else "prior",
+    and_list(flagged$term),
+    if (many) "are" else "is",
+    if (many) "estimates" else "estimate"
   )
 }
 
@@ -694,23 +1024,40 @@ settings_link <- function(text, settings_id) {
     return(text)
   }
   link <- actionLink(settings_id, "the Settings tab")
-  HTML(paste0(htmltools::htmlEscape(parts[[1]]), as.character(link), htmltools::htmlEscape(parts[[2]])))
+  HTML(paste0(
+    htmltools::htmlEscape(parts[[1]]),
+    as.character(link),
+    htmltools::htmlEscape(parts[[2]])
+  ))
 }
 
 # A convergence or divergence warning (`warning`), its advice linking to the
 # Settings tab.
 # A warning kelpbio gave while fitting, as kelpbio words it.
 fit_warning_notice <- function(text) {
-  notice("alert-triangle", warning_help$fit$title, text, warning_help$fit$advice, tone = "warning")
+  notice(
+    "alert-triangle",
+    warning_help$fit$title,
+    text,
+    warning_help$fit$advice,
+    tone = "warning"
+  )
 }
 
 estimate_warning_notice <- function(text) {
-  notice("alert-triangle", warning_help$estimate$title, text, warning_help$estimate$advice, tone = "warning")
+  notice(
+    "alert-triangle",
+    warning_help$estimate$title,
+    text,
+    warning_help$estimate$advice,
+    tone = "warning"
+  )
 }
 
 convergence_notice <- function(settings_id, warning = "convergence") {
   notice(
-    "alert-triangle", warning_help[[warning]]$title,
+    "alert-triangle",
+    warning_help[[warning]]$title,
     settings_link(warning_help[[warning]]$advice, settings_id),
     tone = "warning"
   )
@@ -726,19 +1073,27 @@ prior_notice <- function(rows, priors, settings_id) {
   }
   flagged <- rows[rows$term %in% sensitivity_flags(rows)$influencing, ]
   many <- nrow(flagged) > 1
-  advice <- vapply(seq_len(nrow(flagged)), function(i) {
-    prior_advice(priors[[flagged$term[i]]], if (many) flagged$term[i])
-  }, "")
+  advice <- vapply(
+    seq_len(nrow(flagged)),
+    function(i) {
+      prior_advice(priors[[flagged$term[i]]], if (many) flagged$term[i])
+    },
+    ""
+  )
   action <- if (many) {
     sprintf(
       "Unless they were chosen on purpose, make them less informative on the Settings tab and refit: %s.",
       paste(advice, collapse = "; ")
     )
   } else {
-    sprintf("Unless it was chosen on purpose, %s on the Settings tab and refit.", advice)
+    sprintf(
+      "Unless it was chosen on purpose, %s on the Settings tab and refit.",
+      advice
+    )
   }
   notice(
-    "info", warning_help$prior$title,
+    "info",
+    warning_help$prior$title,
     settings_link(paste(prior_influence(flagged), action), settings_id),
     tone = "info"
   )
@@ -760,8 +1115,10 @@ data_strength_notice <- function(rows) {
     "info",
     sprintf(
       "%s largely on %s prior. Check that the %s reasonable; more data would narrow %s.",
-      if (many) "Their estimates depend" else "Its estimate depends", if (many) "their" else "its",
-      if (many) "priors are" else "prior is", if (many) "them" else "it"
+      if (many) "Their estimates depend" else "Its estimate depends",
+      if (many) "their" else "its",
+      if (many) "priors are" else "prior is",
+      if (many) "them" else "it"
     ),
     tone = "info"
   )
@@ -776,7 +1133,13 @@ number_text <- function(value) {
   if (is.na(value)) {
     return("")
   }
-  text <- formatC(value, digits = 3, format = "fg", flag = "#", big.mark = if (abs(value) >= 10000) "," else "")
+  text <- formatC(
+    value,
+    digits = 3,
+    format = "fg",
+    flag = "#",
+    big.mark = if (abs(value) >= 10000) "," else ""
+  )
   sub("\\.$", "", text)
 }
 
@@ -794,11 +1157,19 @@ fit_columns <- function(data, columns = NULL) {
     def <- columns[[name]] %||% reactable::colDef()
     if (is.null(def$minWidth)) {
       values <- data[[name]]
-      if (is.numeric(values)) values <- formatC(values, digits = 3, format = "fg")
-      chars <- max(nchar(def$name %||% name), nchar(as.character(values)), na.rm = TRUE)
+      if (is.numeric(values)) {
+        values <- formatC(values, digits = 3, format = "fg")
+      }
+      chars <- max(
+        nchar(def$name %||% name),
+        nchar(as.character(values)),
+        na.rm = TRUE
+      )
       def$minWidth <- min(8 * chars + 24, 160)
     }
-    if (name == names(data)[[1]] && is.null(def$sticky)) def$sticky <- "left"
+    if (name == names(data)[[1]] && is.null(def$sticky)) {
+      def$sticky <- "left"
+    }
     def
   })
 }
@@ -806,21 +1177,40 @@ fit_columns <- function(data, columns = NULL) {
 # A Copy button for the text of the element with id `target`. Once the text is on
 # the clipboard it sets the `copied` input to `what`, and the server confirms
 # with copied_messages[[what]].
-copied_messages <- c(citation = "Citation copied to the clipboard.", script = "R script copied to the clipboard.")
+copied_messages <- c(
+  citation = "Citation copied to the clipboard.",
+  script = "R script copied to the clipboard."
+)
 
 copy_button <- function(target, what, aria_label) {
   onclick <- sprintf(
     "navigator.clipboard.writeText(document.getElementById('%s').innerText).then(() => Shiny.setInputValue('copied', '%s', {priority: 'event'}))",
-    target, what
+    target,
+    what
   )
   tags$button(
-    type = "button", class = "btn btn-light border btn-sm", onclick = onclick, `aria-label` = aria_label,
-    span(class = "d-inline-flex align-items-center gap-2", lucide("copy"), "Copy")
+    type = "button",
+    class = "btn btn-light border btn-sm",
+    onclick = onclick,
+    `aria-label` = aria_label,
+    span(
+      class = "d-inline-flex align-items-center gap-2",
+      lucide("copy"),
+      "Copy"
+    )
   )
 }
 
 # Shared reactable options, so every table reads the same.
-app_table <- function(data, columns = NULL, page_size = 10, row_style = NULL, height = "auto", pagination = TRUE, ...) {
+app_table <- function(
+  data,
+  columns = NULL,
+  page_size = 10,
+  row_style = NULL,
+  height = "auto",
+  pagination = TRUE,
+  ...
+) {
   reactable::reactable(
     data,
     columns = fit_columns(data, columns),
@@ -836,8 +1226,10 @@ app_table <- function(data, columns = NULL, page_size = 10, row_style = NULL, he
     ...,
     language = reactable::reactableLang(
       pageInfo = "Showing {rowStart} to {rowEnd} of {rows} rows",
-      pagePrevious = "\u2039", pageNext = "\u203a",
-      pagePreviousLabel = "Previous page", pageNextLabel = "Next page",
+      pagePrevious = "\u2039",
+      pageNext = "\u203a",
+      pagePreviousLabel = "Previous page",
+      pageNextLabel = "Next page",
       pageNumbers = "Page {page} of {pages}"
     )
   )

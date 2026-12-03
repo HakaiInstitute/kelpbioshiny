@@ -4,7 +4,12 @@
 source_choices <- function(id, has_sheet, census = FALSE, species = "nereo") {
   options <- model_sources(id, census, species)
   labels <- vapply(options, source_label, character(1))
-  if (!has_sheet) labels[fits_here(options)] <- paste(labels[fits_here(options)], "(no sheet)")
+  if (!has_sheet) {
+    labels[fits_here(options)] <- paste(
+      labels[fits_here(options)],
+      "(no sheet)"
+    )
+  }
   stats::setNames(options, labels)
 }
 
@@ -13,9 +18,19 @@ source_select <- function(input_id, id) {
     return(span(source_label(components[[id]]$sources)))
   }
   initial <- default_source(id, FALSE)
-  selectInput(input_id, NULL, choices = source_choices(id, FALSE), selected = initial, selectize = FALSE, width = "14rem") |>
+  selectInput(
+    input_id,
+    NULL,
+    choices = source_choices(id, FALSE),
+    selected = initial,
+    selectize = FALSE,
+    width = "14rem"
+  ) |>
     tagAppendAttributes(class = "mb-0") |>
-    tagAppendAttributes(.cssSelector = "select", `aria-label` = sprintf("Source of the %s model", lower_label(id)))
+    tagAppendAttributes(
+      .cssSelector = "select",
+      `aria-label` = sprintf("Source of the %s model", lower_label(id))
+    )
 }
 
 # Keeps a source select and the store in step, in both directions. A change that
@@ -35,17 +50,30 @@ sync_source_select <- function(input, session, input_id, id, store, view) {
   source <- dedupe(reactive(store$sources()[[id]]))
   shown <- function() identical(isolate(store$open()), view)
   send <- function(choices = NULL) {
-    updateSelectInput(session, input_id, choices = choices, selected = isolate(source()))
+    updateSelectInput(
+      session,
+      input_id,
+      choices = choices,
+      selected = isolate(source())
+    )
   }
-  observeEvent(input[[input_id]], {
-    value <- input[[input_id]]
-    if (shown() && !identical(value, isolate(source()))) {
-      store$confirm_reset(id, function() store$set_source(id, value), send)
-    }
-  }, ignoreInit = TRUE)
-  observeEvent(source(), {
-    if (!shown() || !identical(source(), isolate(input[[input_id]]))) send()
-  }, ignoreInit = TRUE)
+  observeEvent(
+    input[[input_id]],
+    {
+      value <- input[[input_id]]
+      if (shown() && !identical(value, isolate(source()))) {
+        store$confirm_reset(id, function() store$set_source(id, value), send)
+      }
+    },
+    ignoreInit = TRUE
+  )
+  observeEvent(
+    source(),
+    {
+      if (!shown() || !identical(source(), isolate(input[[input_id]]))) send()
+    },
+    ignoreInit = TRUE
+  )
   observe({
     has_sheet <- !is.null(store$sheets()[[components[[id]]$sheet]])
     send(source_choices(id, has_sheet, store$census(), store$species()))
@@ -63,32 +91,45 @@ mod_models_ui <- function(id) {
       `data-ns-prefix` = if (cid == "size") ns(""),
       tags$td(
         class = "ps-4",
-        actionLink(ns(paste0("open_", cid)), label_of(cid), class = "fw-medium link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover")
+        actionLink(
+          ns(paste0("open_", cid)),
+          label_of(cid),
+          class = "fw-medium link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover"
+        )
       ),
       # Phones show only the model and its status; the model page has the
       # source and the fit control.
-      tags$td(class = "d-none d-sm-table-cell", source_select(ns(paste0("source_", cid)), cid)),
+      tags$td(
+        class = "d-none d-sm-table-cell",
+        source_select(ns(paste0("source_", cid)), cid)
+      ),
       tags$td(uiOutput(ns(paste0("status_", cid)))),
       # The fit control, then a chevron that opens the model's page.
       tags$td(
         class = "pe-4 text-end text-nowrap d-none d-sm-table-cell",
         uiOutput(ns(paste0("fit_", cid)), inline = TRUE),
         actionLink(
-          ns(paste0("chevron_", cid)), lucide("chevron-right"),
-          class = "text-body-secondary ms-2 align-middle", `aria-label` = sprintf("Open the %s model", lower_label(cid))
+          ns(paste0("chevron_", cid)),
+          lucide("chevron-right"),
+          class = "text-body-secondary ms-2 align-middle",
+          `aria-label` = sprintf("Open the %s model", lower_label(cid))
         )
       )
     )
   })
   # The models in their groups (model_groups), each under a row naming what it is for.
   names(rows) <- component_ids
-  rows <- unlist(lapply(model_groups, function(group) {
-    title <- tags$tr(tags$td(
-      colspan = 4, class = "ps-4 py-2 bg-body-tertiary small text-body-secondary",
-      span(class = "fw-medium text-body", group$label)
-    ))
-    c(list(title), unname(rows[group$ids]))
-  }), recursive = FALSE)
+  rows <- unlist(
+    lapply(model_groups, function(group) {
+      title <- tags$tr(tags$td(
+        colspan = 4,
+        class = "ps-4 py-2 bg-body-tertiary small text-body-secondary",
+        span(class = "fw-medium text-body", group$label)
+      ))
+      c(list(title), unname(rows[group$ids]))
+    }),
+    recursive = FALSE
+  )
   head_cell <- function(...) tags$th(class = "text-body-secondary small", ...)
 
   hub <- tagList(
@@ -111,9 +152,13 @@ mod_models_ui <- function(id) {
       "!output.has_data",
       ns = ns,
       empty_state(
-        "file-spreadsheet", "Add data first",
+        "file-spreadsheet",
+        "Add data first",
         "Upload a workbook or use the example workbook.",
-        div(class = "mt-2", button(ns("to_data"), "Go to data", variant = "outline"))
+        div(
+          class = "mt-2",
+          button(ns("to_data"), "Go to data", variant = "outline")
+        )
       )
     ),
     conditionalPanel(
@@ -131,9 +176,17 @@ mod_models_ui <- function(id) {
               # Fixed widths, so the columns stay put as the status badges change.
               tags$thead(tags$tr(
                 head_cell(class = "ps-4", "Model"),
-                head_cell(class = "d-none d-sm-table-cell", style = "width: 15rem", with_help("Source", "prefit")),
+                head_cell(
+                  class = "d-none d-sm-table-cell",
+                  style = "width: 15rem",
+                  with_help("Source", "prefit")
+                ),
                 head_cell(style = "width: 13rem", "Status"),
-                head_cell(class = "pe-4 d-none d-sm-table-cell", style = "width: 9rem", span(class = "visually-hidden", "Fit"))
+                head_cell(
+                  class = "pe-4 d-none d-sm-table-cell",
+                  style = "width: 9rem",
+                  span(class = "visually-hidden", "Fit")
+                )
               )),
               tags$tbody(rows)
             )
@@ -144,17 +197,24 @@ mod_models_ui <- function(id) {
     )
   )
 
-  pages <- unname(lapply(component_ids, function(cid) nav_panel_hidden(cid, mod_model_ui(ns(cid), cid))))
+  pages <- unname(lapply(component_ids, function(cid) {
+    nav_panel_hidden(cid, mod_model_ui(ns(cid), cid))
+  }))
 
   step_layout(
     card(card_body(padding = "0.5rem", uiOutput(ns("subnav")))),
-    do.call(navset_hidden, c(list(id = ns("view"), nav_panel_hidden("hub", hub)), pages))
+    do.call(
+      navset_hidden,
+      c(list(id = ns("view"), nav_panel_hidden("hub", hub)), pages)
+    )
   )
 }
 
 mod_models_server <- function(id, store) {
   moduleServer(id, function(input, output, session) {
-    for (cid in component_ids) mod_model_server(cid, store)
+    for (cid in component_ids) {
+      mod_model_server(cid, store)
+    }
 
     observe(nav_select("view", store$open(), session = session))
 
@@ -175,7 +235,14 @@ mod_models_server <- function(id, store) {
       observeEvent(input[[paste0("nav_", cid)]], store$open(cid))
       observeEvent(input[[paste0("fit_model_", cid)]], store$queue_fits(cid))
       observeEvent(input[[paste0("cancel_", cid)]], store$cancel_fit(cid))
-      sync_source_select(input, session, paste0("source_", cid), cid, store, view = "hub")
+      sync_source_select(
+        input,
+        session,
+        paste0("source_", cid),
+        cid,
+        store,
+        view = "hub"
+      )
       # Routed through dedupe(), so a change to one model re-renders only its
       # own row, not every model's.
       model_status <- dedupe(reactive(store$statuses()[[cid]]))
@@ -186,21 +253,38 @@ mod_models_server <- function(id, store) {
       output[[paste0("status_", cid)]] <- renderUI({
         status <- model_status()
         step <- status_next(status)
-        tagList(status_badge(status), if (!is.null(step)) div(class = "small mt-1", actionLink(session$ns(paste0("next_", cid)), step$label)))
+        tagList(
+          status_badge(status),
+          if (!is.null(step)) {
+            div(
+              class = "small mt-1",
+              actionLink(session$ns(paste0("next_", cid)), step$label)
+            )
+          }
+        )
       })
       observeEvent(input[[paste0("next_", cid)]], {
         status <- store$statuses()[[cid]]
         step <- status_next(status)
         if (identical(step$target, "data")) {
-          if (status$kind == "data-error") store$view_sheet(components[[cid]]$sheet) else store$go_to("data")
+          if (status$kind == "data-error") {
+            store$view_sheet(components[[cid]]$sheet)
+          } else {
+            store$go_to("data")
+          }
         } else {
           store$open_tab(cid, step$target)
         }
       })
       output[[paste0("fit_", cid)]] <- renderUI({
         fit_control(
-          session$ns(paste0("fit_model_", cid)), session$ns(paste0("cancel_", cid)), model_status(),
-          invalid(), variant = "soft", size = "sm", model = cid
+          session$ns(paste0("fit_model_", cid)),
+          session$ns(paste0("cancel_", cid)),
+          model_status(),
+          invalid(),
+          variant = "soft",
+          size = "sm",
+          model = cid
         )
       })
     })
@@ -219,16 +303,28 @@ mod_models_server <- function(id, store) {
       # Nothing left to fit: the next step is the estimates, as on the Data step.
       # With no estimate yet, say why Fit all has nothing to fit.
       if (store$any_estimate()) {
-        return(button(session$ns("continue"), span("Continue to estimates ", lucide("arrow-right"))))
+        return(button(
+          session$ns("continue"),
+          span("Continue to estimates ", lucide("arrow-right"))
+        ))
       }
-      span(class = "small text-body-secondary", fit_all_reason(store$statuses(), plan))
+      span(
+        class = "small text-body-secondary",
+        fit_all_reason(store$statuses(), plan)
+      )
     })
 
-    output$progress_title <- renderText(sprintf("Fitting the %s model", lower_label(req(store$fitting()))))
+    output$progress_title <- renderText(sprintf(
+      "Fitting the %s model",
+      lower_label(req(store$fitting()))
+    ))
     output$progress_detail <- renderText({
       req(store$fitting())
       queued <- sum(record_status(store$records()) == "queued")
-      paste0(percent_text(store$progress()), if (queued > 0) sprintf(" \u00b7 %d queued", queued))
+      paste0(
+        percent_text(store$progress()),
+        if (queued > 0) sprintf(" \u00b7 %d queued", queued)
+      )
     })
     output$progress_bar <- renderUI(progress_bar(store$progress()))
 
@@ -236,8 +332,12 @@ mod_models_server <- function(id, store) {
       skipped <- store$fit_plan()$skipped
       if (length(skipped) > 0) {
         notice(
-          "sliders-horizontal", "Fit all skips some models",
-          sprintf("%s: a prior or sampler setting is invalid. Correct it on the model's Settings tab.", and_list(vapply(skipped, label_of, ""))),
+          "sliders-horizontal",
+          "Fit all skips some models",
+          sprintf(
+            "%s: a prior or sampler setting is invalid. Correct it on the model's Settings tab.",
+            and_list(vapply(skipped, label_of, ""))
+          ),
           tone = "muted"
         ) |>
           tagAppendAttributes(class = "mb-3")
@@ -253,12 +353,19 @@ mod_models_server <- function(id, store) {
       notices <- c(
         if (length(mismatches) > 0) {
           list(notice(
-            "alert-triangle", warning_help$mismatch$title,
-            sprintf("%s. %s", and_list(sprintf("\"%s\"", mismatches)), mismatch_advice),
+            "alert-triangle",
+            warning_help$mismatch$title,
+            sprintf(
+              "%s. %s",
+              and_list(sprintf("\"%s\"", mismatches)),
+              mismatch_advice
+            ),
             tone = "warning"
           ))
         },
-        lapply(names(overlaps), function(id) overlap_notice(id, sources[[id]], overlaps[[id]]))
+        lapply(names(overlaps), function(id) {
+          overlap_notice(id, sources[[id]], overlaps[[id]])
+        })
       )
       if (length(notices) > 0) div(class = "d-flex flex-column gap-2", notices)
     })
@@ -269,14 +376,28 @@ mod_models_server <- function(id, store) {
       tags$nav(
         class = "nav nav-pills flex-column gap-1",
         `aria-label` = "Models",
-        subnav_link(session$ns("hub"), open == "hub", lucide("layout-list", "text-body-secondary"), "All models"),
+        subnav_link(
+          session$ns("hub"),
+          open == "hub",
+          lucide("layout-list", "text-body-secondary"),
+          "All models"
+        ),
         tags$hr(class = "my-1"),
         lapply(seq_along(model_groups), function(i) {
           tagList(
             if (i > 1) tags$hr(class = "my-1"),
-            lapply(intersect(model_groups[[i]]$ids, store$shown_models()), function(cid) {
-              subnav_link(session$ns(paste0("nav_", cid)), open == cid, status_icon(statuses[[cid]]), label_of(cid), status_hidden(statuses[[cid]]))
-            })
+            lapply(
+              intersect(model_groups[[i]]$ids, store$shown_models()),
+              function(cid) {
+                subnav_link(
+                  session$ns(paste0("nav_", cid)),
+                  open == cid,
+                  status_icon(statuses[[cid]]),
+                  label_of(cid),
+                  status_hidden(statuses[[cid]])
+                )
+              }
+            )
           )
         })
       )
@@ -292,7 +413,8 @@ status_next <- function(status) {
   if (has_warning(status)) {
     return(list(label = "View warnings", target = "diagnostics"))
   }
-  switch(status$kind,
+  switch(
+    status$kind,
     "data-error" = list(label = "View data", target = "data"),
     "no-data" = list(label = "Go to data", target = "data"),
     "failed" = list(label = "Details", target = "diagnostics"),

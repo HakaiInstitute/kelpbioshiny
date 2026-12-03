@@ -13,14 +13,25 @@ local_stub_fits <- function(env = parent.frame()) {
     force(species)
     function(...) {
       args <- list(...)
-      log$calls <- c(log$calls, list(list(model = model, species = species, args = args)))
-      getExportedValue("kelpbio", sprintf("fit_%s_sim_%s", model_name(model), species))
+      log$calls <- c(
+        log$calls,
+        list(list(model = model, species = species, args = args))
+      )
+      getExportedValue(
+        "kelpbio",
+        sprintf("fit_%s_sim_%s", model_name(model), species)
+      )
     }
   }
   stubs <- list()
   for (id in component_ids) {
     for (species in names(species_info)) {
-      if (has_model(id, species)) stubs[[sprintf("kb_fit_%s_%s", model_name(id), species)]] <- stub(id, species)
+      if (has_model(id, species)) {
+        stubs[[sprintf("kb_fit_%s_%s", model_name(id), species)]] <- stub(
+          id,
+          species
+        )
+      }
     }
   }
   testthat::local_mocked_bindings(!!!stubs, .env = env)
