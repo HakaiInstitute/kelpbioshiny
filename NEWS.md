@@ -1,3 +1,3 @@
-# kelpbioshiny 0.0.0.9000
+# kelpbioshiny 0.1.0
 
-- Initial prototype app.
+- Initial release.

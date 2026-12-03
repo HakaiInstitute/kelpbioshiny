@@ -8,7 +8,9 @@ store_app <- function(module = NULL, id = NULL, load_example = TRUE) {
   function(input, output, session) {
     runner <- test_runner()
     store <- new_store(session, run_fit = function() runner)
-    if (load_example) store$load_example()
+    if (load_example) {
+      store$load_example()
+    }
     if (!is.null(module)) module(id, store)
   }
 }
