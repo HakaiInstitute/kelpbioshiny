@@ -244,7 +244,7 @@ export_script <- function(
   pool_code <- function(pool_by) {
     if (!is.null(pool_by)) sprintf("pool_by = %s", vector_code(pool_by))
   }
-  survey_per_area <- chosen_per_area("survey", choices$survey$scale, census)
+  survey_per_area <- chosen_per_area("survey", choices$survey$scale)
   survey_options <- derived_sums("survey", sheets)
   survey_pool <- survey_options[[chosen_sum(
     choices$survey$sum,
@@ -544,7 +544,7 @@ paged_figures <- function(rows, name, caption, vars, figure) {
 
 # Each survey's figure is drawn one site at a time, as on the Estimates step.
 derived_export <- function(store, eid, measure, choice) {
-  per_area <- chosen_per_area(eid, choice$scale, store$census())
+  per_area <- chosen_per_area(eid, choice$scale)
   sums <- derived_sums(eid, store$sheets())
   sum_key <- chosen_sum(choice$sum, sums)
   pool_by <- sums[[sum_key]]$pool_by

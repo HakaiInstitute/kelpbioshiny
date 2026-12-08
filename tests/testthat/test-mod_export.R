@@ -122,6 +122,12 @@ test_that("the R script uses the rows and scale chosen on the Estimates step", {
   )
 })
 
+test_that("in situ survey biomass is per m2 surveyed unless chosen otherwise", {
+  expect_true(chosen_per_area("survey", NULL))
+  expect_false(chosen_per_area("survey", "total"))
+  expect_false(chosen_per_area("canopy", NULL))
+})
+
 test_that("canopy totals by map are offered only when a site-year has several maps", {
   rows <- example_rows("nereo")
   expect_false(
