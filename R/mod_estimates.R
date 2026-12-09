@@ -627,7 +627,7 @@ mod_derived_estimate_server <- function(id, store) {
     # The store holds the scale and sum chosen, so the Export step uses those
     # shown here; deduplicated, as it holds every estimate's choices.
     choice <- dedupe(reactive(store$estimate_choices()[[eid]]))
-    per_area <- reactive(chosen_per_area(eid, choice()$scale, store$census()))
+    per_area <- reactive(chosen_per_area(eid, choice()$scale))
     sum_key <- reactive(chosen_sum(choice()$sum, sums()))
 
     observeEvent(input$output, chosen(input$output))
@@ -1036,13 +1036,12 @@ derived_height <- function(
 }
 
 # The scale chosen for a derived estimate: in situ survey biomass is per m\u00b2
-# surveyed unless chosen otherwise, or in total in a census, where the area
-# surveyed is often the whole site; canopy biomass is in total.
-chosen_per_area <- function(eid, chosen, census) {
+# surveyed unless chosen otherwise; canopy biomass is in total.
+chosen_per_area <- function(eid, chosen) {
   if (is.null(derived_info[[eid]]$scales)) {
     return(derived_info[[eid]]$per_area)
   }
-  (chosen %||% if (census) "total" else "area") == "area"
+  (chosen %||% "area") == "area"
 }
 
 # The rows chosen for a derived estimate (a derived_sums() name), or the first.
