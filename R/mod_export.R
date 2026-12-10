@@ -521,11 +521,17 @@ model_export <- function(store, cid, choice) {
   )
 }
 
-# A figure per page of panels (panel_pages()), numbered where there are several
-# and captioned with the panels each shows; `figure(rows)` gives a page's plot,
-# width and height.
-paged_figures <- function(rows, name, caption, vars, figure) {
-  pages <- panel_pages(rows, vars)
+# A figure per page of panels (panel_pages(), or `pages`), numbered where there
+# are several and captioned with the panels each shows; `figure(rows)` gives a
+# page's plot, width and height.
+paged_figures <- function(
+  rows,
+  name,
+  caption,
+  vars,
+  figure,
+  pages = panel_pages(rows, vars)
+) {
   lapply(seq_along(pages), function(i) {
     paged <- length(pages) > 1
     c(
@@ -542,7 +548,8 @@ paged_figures <- function(rows, name, caption, vars, figure) {
   })
 }
 
-# Each survey's figure is drawn one site at a time, as on the Estimates step.
+# Each survey's figure is drawn a page of surveys at a time, as on the Estimates
+# step.
 derived_export <- function(store, eid, measure, choice) {
   per_area <- chosen_per_area(eid, choice$scale)
   sums <- derived_sums(eid, store$sheets())
@@ -555,31 +562,21 @@ derived_export <- function(store, eid, measure, choice) {
   )
   labels <- derived_labels(eid, measure, per_area)
   name <- derived_name(eid, measure)
-  figure <- function(site) {
-    list(
-      name = paste(name, file_name(site), sep = "_"),
-      plot = derived_figure(rows, site),
-      width = export_width,
-      height = derived_height(rows, site) / 96,
-      caption = derived_caption(eid, labels, sum_key, site)
-    )
-  }
   by_survey <- eid == "survey" && sum_key == "survey"
-  pages <- function() {
-    paged_figures(
-      rows,
-      name,
-      derived_caption(eid, labels, sum_key),
-      panel_vars(rows),
-      function(page) {
-        list(
-          plot = derived_figure(page),
-          width = export_width,
-          height = derived_height(page) / 96
-        )
-      }
-    )
-  }
+  figures <- paged_figures(
+    rows,
+    name,
+    derived_caption(eid, labels, sum_key),
+    panel_vars(rows),
+    function(page) {
+      list(
+        plot = derived_figure(page, by_survey),
+        width = export_width,
+        height = derived_height(page, by_survey) / 96
+      )
+    },
+    pages = if (by_survey) survey_pages(rows) else panel_pages(rows)
+  )
   list(
     name = name,
     folder = derived_folder(eid, measure),
@@ -601,18 +598,11 @@ derived_export <- function(store, eid, measure, choice) {
       collapse = " "
     ),
     table = biomass_table(rows, store$stand_ins()),
-    figures = if (by_survey) {
-      lapply(unique(as.character(rows$site)), figure)
-    } else {
-      pages()
-    }
+    figures = figures
   )
 }
 
 support_export_note <- "data_support names the models without data for a row's site-year and how their estimates were made."
-
-# A user's site name as part of a file name.
-file_name <- function(x) gsub("[^A-Za-z0-9_-]+", "-", x)
 
 # The sources, prior and sampler settings and stand-in sites of the run, one
 # setting per row: those each model was fitted with (store$run_settings()).

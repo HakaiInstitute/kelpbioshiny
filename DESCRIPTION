@@ -1,6 +1,6 @@
 Package: kelpbioshiny
 Title: Web App for Bayesian Kelp Biomass Estimation
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person("Seb", "Dalgarno", , "seb@poissonconsulting.ca", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3658-4517")),
@@ -44,7 +44,7 @@ Suggests:
 Remotes:
     HakaiInstitute/kelpbio,
     HakaiInstitute/kelpbiodata
-Config/roxygen2/version: 8.1.0.9000
+Config/roxygen2/version: 8.1.2.9000
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

@@ -36,11 +36,11 @@ test_that("the results download writes a folder per estimate", {
       ) %in%
         files
     ))
-    sites <- unique(store$sheets()$survey$rows$site)
+    pages <- survey_pages(store$sheets()$survey$rows)
     expect_true(all(
       sprintf(
-        "in_situ_biomass/wet/in_situ_biomass_wet_%s.png",
-        file_name(sites)
+        "in_situ_biomass/wet/in_situ_biomass_wet_%d.png",
+        seq_along(pages)
       ) %in%
         files
     ))
