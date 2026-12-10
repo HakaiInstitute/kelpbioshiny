@@ -15,6 +15,8 @@ knitr::opts_chunk$set(
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/HakaiInstitute/kelpbioshiny/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/HakaiInstitute/kelpbioshiny/actions/workflows/R-CMD-check.yaml)
+[![R-universe version](https://hakaiinstitute.r-universe.dev/kelpbioshiny/badges/version)](https://hakaiinstitute.r-universe.dev/kelpbioshiny)
+[![R-universe status](https://hakaiinstitute.r-universe.dev/kelpbioshiny/badges/checks)](https://hakaiinstitute.r-universe.dev/kelpbioshiny)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
@@ -24,7 +26,19 @@ see its documentation for details.
 
 ## Installation
 
-Install from GitHub:
+Install from the Hakai R-universe:
+
+``` r
+install.packages(
+  "kelpbioshiny",
+  repos = c("https://hakaiinstitute.r-universe.dev", getOption("repos"))
+)
+```
+
+This also installs kelpbio and kelpbiodata from the Hakai R-universe.
+On macOS and Windows kelpbio is a pre-built binary; on Linux it builds from source, which requires a C++ toolchain (`sudo apt install build-essential`).
+
+Or install from GitHub:
 
 ``` r
 # install.packages("pak")
