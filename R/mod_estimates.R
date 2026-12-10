@@ -473,7 +473,27 @@ prediction_figure <- function(cid, predictions, grouping, species) {
       kb_plot_predictions(predictions, x = "group") + ggplot2::labs(x = NULL)
     )
   }
+  if (one_year_by_site(predictions)) {
+    return(labels_down(kb_plot_predictions(predictions, x = "site")))
+  }
   kb_plot_predictions(predictions)
+}
+
+# Estimates by site and year for a single year would be drawn as a panel per
+# site holding one estimate, so they are drawn as one panel titled with the
+# year, with the sites down the y-axis (labels_down()).
+one_year_by_site <- function(predictions) {
+  identical(panel_vars(predictions), "site") &&
+    "year" %in% attr(predictions, "kb_group_vars") &&
+    length(unique(predictions$year)) == 1
+}
+
+# Flips a figure with sites or surveys on the x-axis so they run down the
+# y-axis, first at the top. The replaced x scale drops kelpbio's two staggered
+# rows of labels, which a flipped axis does not need.
+labels_down <- function(gg) {
+  gg <- suppressMessages(gg + ggplot2::scale_x_discrete(limits = rev))
+  gg + ggplot2::coord_flip()
 }
 
 # What an overall prediction is for: "All sites and years", "All sites" or,
@@ -799,42 +819,24 @@ mod_derived_estimate_server <- function(id, store) {
     })
 
     labels <- reactive(derived_labels(eid, output_key(), per_area()))
-    # Each survey is plotted one site at a time, by plot within each year, so
-    # the surveys of a site-year sit side by side; the table holds every survey.
+    # Each survey is plotted down the y-axis in a panel per site, a page of
+    # surveys at a time (survey_pages()); the table holds every survey.
     by_survey <- reactive(eid == "survey" && identical(sum_key(), "survey"))
-    sites <- reactive(unique(as.character(estimated()$site)))
-    site <- reactive({
-      choices <- sites()
-      if (!is.null(input$site) && input$site %in% choices) {
-        input$site
-      } else {
-        choices[[1]]
-      }
-    })
     # Shiny sends the outputs of one flush together, so the panels hold only
     # what is quick to render and show at once; whatever needs the estimates
-    # (the site choice, an error, the figure and table) is an output inside
-    # them, rendered in the flush after.
+    # (an error, the figure and table) is an output inside them, rendered in
+    # the flush after.
     # The figure's height is reserved from the sheet rows, as its estimates are
-    # still to come; the site is the one chosen or else the first.
+    # still to come.
     output$plot_panel <- renderUI({
       rows <- store$sheets()[[stand_in_rows[[eid]]]]$rows
       pool_by <- sums()[[sum_key()]]$pool_by
-      site <- if (by_survey()) {
-        chosen <- isolate(input$site)
-        if (!is.null(chosen) && chosen %in% rows$site) {
-          chosen
-        } else {
-          as.character(rows$site[[1]])
-        }
-      }
       height <- derived_height(
         rows,
-        site,
+        by_survey(),
         faceted = is.null(pool_by) || "site" %in% pool_by
       )
       tagList(
-        if (by_survey()) uiOutput(ns("site_ui")),
         uiOutput(ns("plot_error")),
         figure_plot(
           ns("figure"),
@@ -845,24 +847,6 @@ mod_derived_estimate_server <- function(id, store) {
           derived_caption(eid, labels(), sum_key()),
           actionLink(ns("change_sources"), "View models")
         )
-      )
-    })
-    output$site_ui <- renderUI({
-      div(
-        class = "d-flex align-items-center gap-2 mb-3",
-        span(class = "small fw-medium", id = ns("site_title"), "Site"),
-        selectInput(
-          ns("site"),
-          NULL,
-          choices = sites(),
-          selected = isolate(site()),
-          selectize = FALSE,
-          width = "12rem"
-        ) |>
-          tagAppendAttributes(
-            class = "mb-0",
-            `aria-labelledby` = ns("site_title")
-          )
       )
     })
     output$table_panel <- renderUI({
@@ -914,21 +898,22 @@ mod_derived_estimate_server <- function(id, store) {
       if (!inherits(estimates(), "error")) estimates() else req(FALSE)
     )
 
-    # More panels than kelpbio draws in one figure are shown a page at a time;
-    # each survey's figure has a panel per year.
-    pages <- reactive(panel_pages(
-      estimated(),
-      if (by_survey()) character() else panel_vars(estimated())
-    ))
+    # More panels than kelpbio draws in one figure are shown a page at a time,
+    # and each survey a page of surveys at a time.
+    pages <- reactive(
+      if (by_survey()) {
+        survey_pages(estimated())
+      } else {
+        panel_pages(estimated(), panel_vars(estimated()))
+      }
+    )
     panel <- panel_nav("pager", pages)
     shown <- reactive(page_rows(estimated(), pages(), panel()))
 
     output$figure <- render_figure(
-      function() derived_figure(shown(), if (by_survey()) site()),
+      function() derived_figure(shown(), by_survey()),
       "figure",
-      height = function() {
-        figure_px(derived_height(shown(), if (by_survey()) site()))
-      },
+      height = function() figure_px(derived_height(shown(), by_survey())),
       alt = function() sprintf("Estimated %s", tolower(labels()$label))
     )
 
@@ -990,21 +975,30 @@ mod_derived_estimate_server <- function(id, store) {
 # A derived estimate's figure: by site and year, one facet per site, so the
 # figure grows with the rows of facets (kb_plot_predictions() uses
 # facet_wrap()'s default layout); summed over every row, the one estimate gets
-# a label on the x-axis. With `site`, each survey of that site, by year.
+# a label on the x-axis. With `surveys`, each survey down the y-axis, labelled
+# with its survey_id as entered, in a panel per site holding only that site's
+# surveys (a page of survey_pages()).
 # Biomass is drawn as columns, as a stock measured from zero.
-derived_figure <- function(predictions, site = NULL) {
-  if (!is.null(site)) {
-    predictions <- predictions[predictions$site == site, ]
-    return(
+derived_figure <- function(predictions, surveys = FALSE) {
+  if (surveys) {
+    # In the order of the sheet, not sorted as text (where -10 precedes -2).
+    id <- as.character(predictions$survey_id)
+    predictions$survey <- factor(id, levels = unique(id))
+    return(labels_down(
       kb_plot_predictions(
         predictions,
-        x = "survey_id",
+        x = "survey",
         geom = "bar",
         max_facets = Inf
       ) +
-        ggplot2::facet_wrap(~year, scales = "free_x") +
-        ggplot2::labs(x = "In situ survey")
-    )
+        ggplot2::facet_grid(
+          rows = ggplot2::vars(.data$site),
+          scales = "free_y",
+          space = "free_y"
+        ) +
+        ggplot2::labs(x = "In situ survey") +
+        ggplot2::theme(strip.text.y = ggplot2::element_text(angle = 0))
+    ))
   }
   if (length(attr(predictions, "kb_group_vars")) == 0) {
     predictions$group <- "All"
@@ -1013,26 +1007,82 @@ derived_figure <- function(predictions, site = NULL) {
         ggplot2::labs(x = NULL)
     )
   }
+  if (one_year_by_site(predictions)) {
+    return(labels_down(kb_plot_predictions(
+      predictions,
+      x = "site",
+      geom = "bar"
+    )))
+  }
   kb_plot_predictions(predictions, geom = "bar")
 }
 
 # The height of derived_figure() in pixels at 96 dpi, from its predictions, or
 # from the sheet rows they are made from before they are computed (with
 # `faceted`, whether the rows chosen are by site and year), with a page of
-# panels at most.
+# panels at most. A single year's sites run down one panel (labels_down()).
+# With `surveys`, the height of the first page of surveys (survey_pages()).
 derived_height <- function(
   rows,
-  site = NULL,
+  surveys = FALSE,
   faceted = all(c("site", "year") %in% attr(rows, "kb_group_vars"))
 ) {
-  if (!is.null(site)) {
-    years <- unique(rows$year[rows$site == site])
-    return(60 + 170 * ggplot2::wrap_dims(length(years))[1])
+  if (surveys) {
+    page <- rows$survey_id %in% survey_pages(rows)[[1]]
+    shown <- length(unique(rows$survey_id[page]))
+    sites <- length(unique(rows$site[page]))
+    return(max(240, 80 + 40 * shown + 10 * sites))
   }
   if (!faceted) {
     return(360)
   }
-  60 + 170 * ggplot2::wrap_dims(min(length(unique(rows$site)), max_panels()))[1]
+  sites <- min(length(unique(rows$site)), max_panels())
+  if (length(unique(rows$year)) == 1) {
+    return(max(360, 100 + 30 * sites))
+  }
+  60 + 170 * ggplot2::wrap_dims(sites)[1]
+}
+
+# Pages of in situ surveys (as panel_pages() gives, by survey_id), each of at
+# most max_surveys() and holding whole sites, so that sites with one or two
+# surveys share a page; a site with more than a page's worth is split evenly
+# over pages of its own (24 surveys as 12 and 12, not 20 and 4).
+max_surveys <- function() 20L
+
+survey_pages <- function(rows) {
+  ids <- as.character(rows$survey_id)
+  by_site <- split(ids, factor(rows$site, levels = unique(rows$site)))
+  by_site <- lapply(by_site, unique)
+  pages <- list()
+  page <- character()
+  for (site in by_site) {
+    if (length(page) + length(site) > max_surveys() && length(page) > 0) {
+      pages <- c(pages, list(page))
+      page <- character()
+    }
+    if (length(site) > max_surveys()) {
+      size <- ceiling(length(site) / ceiling(length(site) / max_surveys()))
+      chunks <- split(site, ceiling(seq_along(site) / size))
+      pages <- c(pages, unname(chunks))
+    } else {
+      page <- c(page, site)
+    }
+  }
+  if (length(page) > 0) {
+    pages <- c(pages, list(page))
+  }
+  names(pages) <- vapply(
+    pages,
+    function(page) {
+      if (length(page) == 1) {
+        page
+      } else {
+        sprintf("%s to %s", page[[1]], page[[length(page)]])
+      }
+    },
+    ""
+  )
+  structure(pages, vars = "survey_id")
 }
 
 # The scale chosen for a derived estimate: in situ survey biomass is per m\u00b2
@@ -1065,14 +1115,11 @@ derived_labels <- function(eid, key, per_area) {
   )
 }
 
-# With `site`, the caption of the figure of that site's surveys.
-derived_caption <- function(eid, labels, sum_key, site = NULL) {
+# A derived estimate's figure caption.
+derived_caption <- function(eid, labels, sum_key) {
   by <- switch(
     sum_key,
-    survey = sprintf(
-      " of each in situ survey at %s",
-      if (is.null(site)) "the chosen site" else site
-    ),
+    survey = " of each in situ survey, by site",
     map = " of each canopy map",
     site_year = " by site and year",
     year = " summed over sites by year",
